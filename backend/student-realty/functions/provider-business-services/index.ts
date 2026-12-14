@@ -115,6 +115,9 @@ Deno.serve(async (req: Request) => {
     const movedIn = cmd.match(/^tenant_moved_in_([0-9a-f-]{36})$/i);
     if (movedIn) {
       const tenantId = movedIn[1];
+      const tenantInfo = await db.from("provider_tenants").select("id,tenant_name,tenant_phone,property_id,properties(name)").eq("id", tenantId).eq("provider_id", provider.id).maybeSingle();
+      if (tenantInfo.error) throw tenantInfo.error;
+      if (!tenantInfo.data) return json({ handled: true, reply: "Tenant record not found under your provider account." });
       const result = await db.rpc("confirm_successful_tenant_placement", { p_tenant_id: tenantId, p_provider_id: provider.id });
       if (result.error) throw result.error;
       const outcome = Array.isArray(result.data) ? result.data[0] : result.data;
@@ -124,7 +127,7 @@ Deno.serve(async (req: Request) => {
       const message = count >= 5
         ? "Successful move-in recorded. Your provider account has " + count + " successful tenant placements. All " + due + " accrued placement fees are now marked payable. Garikai staff will reconcile the fee amounts and send the payment details to your saved email."
         : "Successful move-in recorded. Your provider account has " + count + " of the 5 successful tenant placements required before accrued placement fees become payable. Only confirmed move-ins count.";
-      return json({ handled: true, reply: message, interactive: { type: "button", buttons: [{ id: "tenant_manage", title: "Manage Tenants" }, { id: "biz_services_back", title: "Business Services" }] } });
+      return json({ handled: true, reply: message, notify_student: tenantInfo.data.tenant_phone ? { status: "successful_placement", phone_number: tenantInfo.data.tenant_phone, text: "Your move-in has been confirmed. You are now recorded as a tenant at " + (tenantInfo.data.properties?.name ?? "the property") + " with " + (provider.business_name ?? "your accommodation provider") + ". Welcome!" } : null, interactive: { type: "button", buttons: [{ id: "tenant_manage", title: "Manage Tenants" }, { id: "biz_services_back", title: "Business Services" }] } });
     }
     const notMovedIn = cmd.match(/^tenant_not_moved_in_([0-9a-f-]{36})$/i);
     if (notMovedIn) {
