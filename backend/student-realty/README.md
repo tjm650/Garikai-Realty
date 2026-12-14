@@ -34,7 +34,7 @@ The wrapper stages only `backend/student-realty/` into a temporary CLI-compatibl
 | provider-conversation | Provider identity gate and menu router |
 | provider-manage-bookings | Provider pending booking review, accept/decline and student update |
 | provider-manage-properties | Provider-owned property listing/details and availability toggle |
-| provider-property-insights | Provider-owned property and booking summary |
+| provider-property-insights | Provider-owned property and booking summary |\n| provider-business-services | Provider Business Services requests, Premium Membership requests, tenant records, promotion/QR requests and email-based payment-information requests |\n| provider-tenant-reminders | Scheduled 12-hour tenant-detail WhatsApp template trigger |
 | about-us | Shared company information endpoint |
 | provider-booking-webhook | Legacy/internal provider booking RPC endpoint; retain until callers and compatibility are verified |
 | jeff-conversation | Legacy Student conversation endpoint retained during transition |
@@ -48,3 +48,26 @@ The wrapper stages only `backend/student-realty/` into a temporary CLI-compatibl
 
 ## Migration notes
 Production migration history contains versions whose original SQL is not all present in this repository. Do not fabricate historical migrations. Recover and compare the original migrations or a reviewed baseline before running any migration replay or database mutation commands. Add future database changes as new migration files and review them before production application.
+
+## Provider Business Services (feature branch implementation)
+
+The provider WhatsApp menu adds **Business Services** without changing the existing greeting or removing existing menu items. Business Services contains Premium Membership, Boost Your Property Market, QR Code Marketing and Payments.
+
+- Provider requests are recorded in `provider_service_requests` with a snapshot of the provider's saved email address. No payment email is automatically composed or sent; Garikai staff prepare and send the information.
+- Premium Membership requests support monthly, annual and subscription-information requests. Tenant Management is included within Premium Membership.
+- Property promotion and QR-code requests are recorded for Garikai staff. Staff execute promotions and generate QR codes; providers do not self-generate campaigns or QR codes.
+- Payment-information requests are recorded for staff follow-up by email.
+- Approved provider bookings initialize a pending tenant record. The reminder worker sends the configured WhatsApp template once the record is at least 12 hours old.
+- The tenant reminder template must have four body placeholders in this order: tenant name, check-in date, rental payment schedule, property name. It must have three quick-reply buttons in this order: Confirm Tenant Details, Edit Tenant Details, Submit Tenant Details.
+
+### Required Edge Function secrets and scheduling
+
+Existing secrets are reused: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PROVIDER_WEBHOOK_SECRET`, `WHATSAPP_ACCESS_TOKEN` (or `META_ACCESS_TOKEN`), and `WHATSAPP_PHONE_NUMBER_ID` (or `META_PHONE_NUMBER_ID`).
+
+Set:
+- `WHATSAPP_TENANT_DETAILS_TEMPLATE_NAME` to the approved Meta template name.
+- `WHATSAPP_TENANT_DETAILS_TEMPLATE_LANGUAGE` to the approved template language (defaults to `en`).
+
+Schedule `provider-tenant-reminders` to run every 5 minutes using Supabase Cron or an authenticated external scheduler. Send POST requests with the `x-jeff-provider-secret` header. The worker is idempotent per tenant record and only marks a reminder sent after Meta accepts the template message.
+
+**Deployment safety:** The new migration is committed as source only. The repository documents incomplete historical production migration source and blocks migration pushes. Review/reconcile migration history before applying the new migration to production. Deploy the two new Edge Functions and updated provider functions only after the migration is safely applied and the Meta template is approved.
