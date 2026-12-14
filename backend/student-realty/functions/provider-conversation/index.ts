@@ -21,12 +21,13 @@ const PROVIDER_MENU = {
     { id: "menu_properties", title: "Property Account" },
     { id: "menu_my_account", title: "My Account" },
     { id: "menu_bookings", title: "Bookings" },
+    { id: "menu_business_services", title: "Business Services" },
     { id: "menu_about_us", title: "About Us" }
   ] }]
 };
 
 async function providerByPhone(phone: string) {
-  const q = await db.from("providers").select("id,business_name,phone_number,is_active,verified,first_name,surname,gender,contact_name,created_at")
+  const q = await db.from("providers").select("id,business_name,phone_number,email,is_active,verified,first_name,surname,gender,contact_name,created_at")
     .eq("is_active", true).eq("verified", true);
   if (q.error) throw q.error;
   return (q.data ?? []).find((p: any) => normalizeZimbabwePhone(p.phone_number) !== "" && normalizeZimbabwePhone(p.phone_number) === normalizeZimbabwePhone(phone)) ?? null;
@@ -53,6 +54,16 @@ _You can only manage verified properties._`;
       const clearedAccountEdit = await db.from("provider_account_edit_sessions").delete().eq("phone_digits", digits(phone));
       if (clearedAccountEdit.error) throw clearedAccountEdit.error;
       return json({ handled: true, reply: greeting, interactive: { ...PROVIDER_MENU} });
+    }
+    if (["menu_business_services", "business_services", "business services"].includes(cmd) || cmd.startsWith("biz_") || cmd.startsWith("tenant_")) {
+      const response = await fetch(SUPA + "/functions/v1/provider-business-services", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-jeff-provider-secret": secret },
+        body: JSON.stringify({ phone_number: phone, message })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result?.error ?? "Business Services request failed");
+      return json({ ...result, handled: true });
     }
     let slug = "";
     let forwarded = message;
