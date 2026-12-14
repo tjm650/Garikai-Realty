@@ -105,6 +105,9 @@ declare
   v_payable integer;
   v_now timestamptz := now();
 begin
+  -- Serialize confirmations per provider so concurrent move-ins cannot miss the fifth-placement threshold.
+  perform 1 from public.providers where id = p_provider_id for update;
+
   select * into v_tenant
   from public.provider_tenants
   where id = p_tenant_id and provider_id = p_provider_id
