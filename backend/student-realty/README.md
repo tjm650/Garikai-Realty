@@ -34,7 +34,7 @@ The wrapper stages only `backend/student-realty/` into a temporary CLI-compatibl
 | provider-conversation | Provider identity gate and menu router |
 | provider-manage-bookings | Provider pending booking review, accept/decline and student update |
 | provider-manage-properties | Provider-owned property listing/details and availability toggle |
-| provider-property-insights | Provider-owned property and booking summary |\n| provider-business-services | Provider Business Services requests, Premium Membership requests, tenant records, promotion/QR requests and email-based payment-information requests |\n| provider-tenant-reminders | Scheduled 12-hour tenant-detail WhatsApp template trigger |
+| provider-property-insights | Provider-owned property and booking summary |\n| provider-business-services | Provider Business Services requests, Premium Membership requests, tenant records, successful move-in confirmation and provider-wide placement-fee threshold, promotion/QR requests and email-based payment-information requests |\n| provider-tenant-reminders | Scheduled 12-hour tenant-detail WhatsApp template trigger |
 | about-us | Shared company information endpoint |
 | provider-booking-webhook | Legacy/internal provider booking RPC endpoint; retain until callers and compatibility are verified |
 | jeff-conversation | Legacy Student conversation endpoint retained during transition |
@@ -71,3 +71,7 @@ Set:
 Schedule `provider-tenant-reminders` to run every 5 minutes using Supabase Cron or an authenticated external scheduler. Send POST requests with the `x-jeff-provider-secret` header. The worker is idempotent per tenant record and only marks a reminder sent after Meta accepts the template message.
 
 **Deployment safety:** The new migration is committed as source only. The repository documents incomplete historical production migration source and blocks migration pushes. Review/reconcile migration history before applying the new migration to production. Deploy the two new Edge Functions and updated provider functions only after the migration is safely applied and the Meta template is approved.
+
+- Providers explicitly confirm **Successful Accommodation** only after the student has moved in, or record **Student Has Not Moved In**. Booking acceptance by itself never creates a successful placement.
+- Successful move-ins are counted across all properties under the same provider. At the fifth successful placement, every accrued placement-fee record for that provider changes to payable. The commission amount remains unset until Garikai staff apply the agreed fee schedule; no amount is invented by the system.
+- Placement confirmations are idempotent per booking. The database RPC locks the tenant record and enforces one placement ledger row per booking.
