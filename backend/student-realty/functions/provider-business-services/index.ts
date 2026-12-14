@@ -98,7 +98,7 @@ Deno.serve(async (req: Request) => {
       if (q.error) throw q.error;
       if (!q.data) return json({ handled: true, reply: "Tenant record not found." });
       const t = q.data;
-      return json({ handled: true, reply: "TENANT DETAILS\n\nTenant: " + t.tenant_name + "\nProperty: " + (t.properties?.name ?? "Not set") + "\nCheck-in: " + t.check_in_date + "\nRental payment schedule: " + (t.rental_payment_schedule ?? "Not set") + "\nExpected checkout: " + (t.expected_checkout_date ?? "Not provided") + "\nStatus: " + t.status, interactive: { type: "button", buttons: [{ id: "tenant_confirm_" + t.id, title: "Confirm Tenant Details" }, { id: "tenant_edit_" + t.id, title: "Edit Tenant Details" }, { id: "tenant_submit_" + t.id, title: "Submit Tenant Details" }] } });
+      return json({ handled: true, reply: "TENANT DETAILS\n\nTenant: " + t.tenant_name + "\nProperty: " + (t.properties?.name ?? "Not set") + "\nCheck-in: " + t.check_in_date + "\nRental payment schedule: " + (t.rental_payment_schedule ?? "Not set") + "\nExpected checkout: " + (t.expected_checkout_date ?? "Not provided") + "\nStatus: " + t.status + "\n\nConfirm whether this student actually moved in. A booking acceptance alone is not a successful placement.", interactive: { type: "button", buttons: [{ id: "tenant_confirm_" + t.id, title: "Confirm Tenant Details" }, { id: "tenant_edit_" + t.id, title: "Edit Tenant Details" }, { id: "tenant_submit_" + t.id, title: "Submit Tenant Details" }] } });
     }
     if (cmd.startsWith("tenant_confirm_") || cmd.startsWith("tenant_edit_")) {
       const id = cmd.slice(cmd.indexOf("_", 7) + 1);
@@ -112,6 +112,28 @@ Deno.serve(async (req: Request) => {
       if (up.error) throw up.error;
       return json({ handled: true, reply: "Please enter the expected checkout date for " + q.data.tenant_name + " in YYYY-MM-DD format." });
     }
+    const movedIn = cmd.match(/^tenant_moved_in_([0-9a-f-]{36})$/i);
+    if (movedIn) {
+      const tenantId = movedIn[1];
+      const result = await db.rpc("confirm_successful_tenant_placement", { p_tenant_id: tenantId, p_provider_id: provider.id });
+      if (result.error) throw result.error;
+      const outcome = Array.isArray(result.data) ? result.data[0] : result.data;
+      if (!outcome?.success) return json({ handled: true, reply: "This tenant record could not be confirmed. Please refresh Manage Tenants." });
+      const count = Number(outcome.successful_placements ?? 0);
+      const due = Number(outcome.payable_placements ?? 0);
+      const message = count >= 5
+        ? "Successful move-in recorded. Your provider account has " + count + " successful tenant placements. All " + due + " accrued placement fees are now marked payable. Garikai staff will reconcile the fee amounts and send the payment details to your saved email."
+        : "Successful move-in recorded. Your provider account has " + count + " of the 5 successful tenant placements required before accrued placement fees become payable. Only confirmed move-ins count.";
+      return json({ handled: true, reply: message, interactive: { type: "button", buttons: [{ id: "tenant_manage", title: "Manage Tenants" }, { id: "biz_services_back", title: "Business Services" }] } });
+    }
+    const notMovedIn = cmd.match(/^tenant_not_moved_in_([0-9a-f-]{36})$/i);
+    if (notMovedIn) {
+      const updated = await db.from("provider_tenants").update({ status: "not_moved_in", updated_at: new Date().toISOString() }).eq("id", notMovedIn[1]).eq("provider_id", provider.id).select("id").maybeSingle();
+      if (updated.error) throw updated.error;
+      if (!updated.data) return json({ handled: true, reply: "Tenant record not found under your provider account." });
+      return json({ handled: true, reply: "Recorded: the student has not moved in. No successful placement or placement fee has been recorded.", interactive: { type: "button", buttons: [{ id: "tenant_manage", title: "Manage Tenants" }] } });
+    }
+
     if (cmd.startsWith("tenant_submit_")) {
       const id = cmd.slice("tenant_submit_".length);
       const q = await db.from("provider_tenants").update({ status: "active", details_confirmed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id).eq("provider_id", provider.id).not("expected_checkout_date", "is", null).select("id").maybeSingle();
