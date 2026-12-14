@@ -107,8 +107,15 @@ if (matchedProvider) {
     if (!followupSent) throw new Error("WhatsApp provider follow-up response failed to send; check whatsapp_messages for the Meta API error.");
   }
   if (providerResult.notify_student?.phone_number && providerResult.notify_student?.text) {
-    const notice=providerResult.notify_student;const studentPhone=normalizePhone(notice.phone_number);const templateName=notice.status==="accepted"?"provider_booking_accept":"provider_booking_rejection";const templateParams=notice.status==="accepted"?[notice.property_name,notice.booking_reference,notice.property_name,notice.provider_title,notice.provider_first_initial,notice.provider_surname,notice.provider_phone_number,notice.student_name]:[notice.property_name];const components:any[]=[{type:"body",parameters:templateParams.map((value:string)=>({type:"text",text:String(value??"Not set").slice(0,200)}))},{type:"button",sub_type:"quick_reply",index:"0",parameters:[{type:"payload",payload:"menu_main"}]}];const notificationSent=await sendMeta(studentPhone,{type:"template",template:{name:templateName,language:{code:"en"},components}}, "template", notice.text??("Booking "+notice.status));
-    if (!notificationSent) console.error("Provider response sent, but student notification failed.");
+    const notice=providerResult.notify_student;
+    const studentPhone=normalizePhone(notice.phone_number);
+    if (notice.status === "successful_placement") {
+      const notificationSent = await sendWhatsApp(studentPhone, String(notice.text));
+      if (!notificationSent) console.error("Provider response sent, but successful-placement student notification failed.");
+    } else {
+      const templateName=notice.status==="accepted"?"provider_booking_accept":"provider_booking_rejection";const templateParams=notice.status==="accepted"?[notice.property_name,notice.booking_reference,notice.property_name,notice.provider_title,notice.provider_first_initial,notice.provider_surname,notice.provider_phone_number,notice.student_name]:[notice.property_name];const components:any[]=[{type:"body",parameters:templateParams.map((value:string)=>({type:"text",text:String(value??"Not set").slice(0,200)}))},{type:"button",sub_type:"quick_reply",index:"0",parameters:[{type:"payload",payload:"menu_main"}]}];const notificationSent=await sendMeta(studentPhone,{type:"template",template:{name:templateName,language:{code:"en"},components}}, "template", notice.text??("Booking "+notice.status));
+      if (!notificationSent) console.error("Provider response sent, but student notification failed.");
+    }
   }
   await supabase.from("whatsapp_events").update({ processing_status: "processed", processed_at: new Date().toISOString() }).eq("id", recorded.id);
   continue;
