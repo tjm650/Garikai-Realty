@@ -42,3 +42,9 @@ verify_jwt = false
 
 [functions.provider-property-insights]
 verify_jwt = false
+
+[functions.provider-business-services]
+verify_jwt = false
+
+[functions.provider-tenant-reminders]
+verify_jwt = false
