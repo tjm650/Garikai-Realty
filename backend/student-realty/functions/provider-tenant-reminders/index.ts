@@ -1,4 +1,4 @@
-import "jsr:@supabase/supabase-js@2";
+import { createClient } from "jsr:@supabase/supabase-js@2";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const accessToken = Deno.env.get("WHATSAPP_ACCESS_TOKEN") ?? Deno.env.get("META_ACCESS_TOKEN");
 const phoneNumberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") ?? Deno.env.get("META_PHONE_NUMBER_ID");
