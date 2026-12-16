@@ -21,7 +21,7 @@ const PROVIDER_MENU = {
     { id: "menu_properties", title: "Property Account" },
     { id: "menu_my_account", title: "My Account" },
     { id: "menu_bookings", title: "Bookings" },
-    { id: "menu_business_services", title: "Business Services" },
+    { id: "menu_membership", title: "Membership" },
     { id: "menu_about_us", title: "About Us" }
   ] }]
 };
@@ -55,14 +55,24 @@ _You can only manage verified properties._`;
       if (clearedAccountEdit.error) throw clearedAccountEdit.error;
       return json({ handled: true, reply: greeting, interactive: { ...PROVIDER_MENU} });
     }
-    if (["menu_business_services", "business_services", "business services"].includes(cmd) || cmd.startsWith("biz_") || cmd.startsWith("tenant_")) {
+    if (["menu_membership", "membership", "mem_menu", "biz_premium", "biz_services_back"].includes(cmd) || cmd.startsWith("mem_")) {
+      const response = await fetch(SUPA + "/functions/v1/provider-membership", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-jeff-provider-secret": secret },
+        body: JSON.stringify({ phone_number: phone, message: cmd === "biz_premium" ? "mem_premium" : cmd === "biz_services_back" ? "mem_menu" : message })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result?.error ?? "Membership request failed");
+      return json({ ...result, handled: true });
+    }
+    if (cmd.startsWith("biz_") || cmd.startsWith("tenant_")) {
       const response = await fetch(SUPA + "/functions/v1/provider-business-services", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-jeff-provider-secret": secret },
         body: JSON.stringify({ phone_number: phone, message })
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result?.error ?? "Business Services request failed");
+      if (!response.ok) throw new Error(result?.error ?? "Provider service request failed");
       return json({ ...result, handled: true });
     }
     let slug = "";
