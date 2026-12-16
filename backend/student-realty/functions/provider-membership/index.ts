@@ -52,11 +52,19 @@ async function premiumMenu() {
   if (q.error) throw q.error;
   const unique = new Map<string, any>();
   for (const p of q.data ?? []) if (!unique.has(p.package_name)) unique.set(p.package_name, p);
-  const rows = Array.from(unique.values()).map((p: any) => ({
-    id: "mem_package_" + p.id,
-    title: String(p.package_name).slice(0, 24),
-    description: String(p.package_description || "Premium package").slice(0, 72)
-  }));
+  const rows = Array.from(unique.values()).map((p: any) => {
+    const name = String(p.package_name);
+    const shortName = name.startsWith("Boost Your Property Market") ? "Boost Property Market"
+      : name.startsWith("QR Code Marketing") ? "QR Code Marketing"
+      : name.startsWith("Business Partnerships") ? "Business Partnerships"
+      : name.startsWith("Property Market Intelligence") ? "Property Intelligence"
+      : name.startsWith("Subscribe to all") ? "Subscribe to All" : name.slice(0, 24);
+    return {
+      id: "mem_package_" + p.id,
+      title: shortName,
+      description: (name + " — " + String(p.package_description || "Premium package")).slice(0, 72)
+    };
+  });
   rows.push({ id: "mem_menu", title: "Back to Membership" });
   return list("Select a Premium Membership package.", "Premium Membership", rows);
 }
