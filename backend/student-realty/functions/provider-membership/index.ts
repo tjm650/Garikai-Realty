@@ -25,18 +25,24 @@ async function createRequest(providerId: string, type: string, details: Record<s
   return q.data.id as string;
 }
 async function membershipMenu() {
+  return list("Choose Free or Premium Membership.", "Membership", [
+    { id: "mem_free_menu", title: "Free Membership", description: "Free provider requests and information" },
+    { id: "mem_premium", title: "Premium Membership", description: "Subscription packages and premium services" },
+    { id: "main_menu", title: "Main Menu" }
+  ]);
+}
+async function freeMenu() {
   const q = await db.from("provider_membership_packages")
-    .select("id,membership_type,package_name,package_description,currency_type,package_price")
+    .select("id,package_name,package_description")
     .eq("membership_type", "free").eq("is_active", true).order("package_name");
   if (q.error) throw q.error;
   const rows = (q.data ?? []).map((p: any) => ({
     id: "mem_free_" + p.id,
     title: String(p.package_name).slice(0, 24),
-    description: (p.package_description || "Free membership service").slice(0, 72)
+    description: String(p.package_description || "Free membership service").slice(0, 72)
   }));
-  rows.push({ id: "mem_premium", title: "Premium Membership", description: "Explore premium provider packages" });
-  rows.push({ id: "main_menu", title: "Main Menu" });
-  return list("Choose your membership category.", "Membership", rows);
+  rows.push({ id: "mem_menu", title: "Back to Membership" });
+  return list("Choose a Free Membership service. All listed packages are free.", "Free Membership", rows);
 }
 async function premiumMenu() {
   const q = await db.from("provider_membership_packages")
@@ -79,6 +85,7 @@ Deno.serve(async (req: Request) => {
     if (["menu_membership", "membership", "mem_menu"].includes(cmd)) {
       return json({ handled: true, interactive: await membershipMenu() });
     }
+    if (cmd === "mem_free_menu") return json({ handled: true, interactive: await freeMenu() });
     if (cmd === "mem_premium") return json({ handled: true, interactive: await premiumMenu() });
     if (cmd === "mem_menu") return json({ handled: true, interactive: await membershipMenu() });
 
