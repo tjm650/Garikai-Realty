@@ -48,3 +48,6 @@ verify_jwt = false
 
 [functions.provider-tenant-reminders]
 verify_jwt = false
+
+[functions.provider-membership]
+verify_jwt = false
