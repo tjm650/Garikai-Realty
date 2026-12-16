@@ -79,21 +79,6 @@ Deno.serve(async (req: Request) => {
       const upd = await db.from("bookings").update(patch).eq("id", bookingId).eq("provider_id", provider.id).eq("status", "pending").select("id,status,booking_number,guest_phone,guest_name").maybeSingle();
       if (upd.error) throw new Error(upd.error.message);
       if (!upd.data) return json({ handled: true, reply: "This request was processed by another action. Type menu to refresh." });
-      if (choice === "accept") {
-        const checkInDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Harare", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-        const tenant = await db.from("provider_tenants").upsert({
-          booking_id: b.id,
-          provider_id: provider.id,
-          property_id: b.property_id,
-          tenant_name: b.guest_name ?? "Student",
-          tenant_phone: b.guest_phone ?? null,
-          check_in_date: checkInDate,
-          rental_payment_schedule: [b.price_amount, b.rental_period].filter((v: unknown) => v !== null && v !== undefined && v !== "").join(" per "),
-          status: "pending_confirmation",
-          updated_at: now
-        }, { onConflict: "booking_id" });
-        if (tenant.error) throw new Error("Booking was accepted, but tenant registration could not be initialized: " + tenant.error.message);
-      }
       await updateConversation({ ...b, ...upd.data }, status, patch.provider_response);
       const outcome = choice === "accept" ? "accepted" : "declined";
       const notifyText = "Garikai Realty booking update\nBooking reference: " + (b.booking_number ?? bookingId.slice(0, 8)) + "\nProperty: " + (b.properties?.name ?? "your selected property") + "\nStatus: " + (choice === "accept" ? "The provider has accepted your request. The booking is not confirmed until the next steps are completed." : "The provider has declined your request. Please return to the listings to choose another property.") ;
