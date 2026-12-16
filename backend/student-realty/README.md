@@ -91,3 +91,8 @@ The provider main menu label is **Membership**.
 ## Tenant management and successful placement routing
 
 Tenant management and successful-placement commands are handled by the dedicated `provider-membership` Edge Function. The booking engine remains responsible for creating a pending tenant record when a provider accepts a booking; the reminder worker remains responsible for the delayed tenant-details WhatsApp reminder. The legacy `provider-business-services` function continues to handle property promotion, QR marketing, and payment-information requests only.
+
+
+## Tenant management and placement workflows
+
+Tenant Management and successful tenant placement workflows have been removed from the provider Membership WhatsApp experience. Booking acceptance no longer creates provider tenant records. The provider tenant reminder worker is disabled. Existing tenant and placement records are retained; no historical records or financial ledger entries are deleted.
