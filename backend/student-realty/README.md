@@ -34,7 +34,7 @@ The wrapper stages only `backend/student-realty/` into a temporary CLI-compatibl
 | provider-conversation | Provider identity gate and menu router |
 | provider-manage-bookings | Provider pending booking review, accept/decline and student update |
 | provider-manage-properties | Provider-owned property listing/details and availability toggle |
-| provider-property-insights | Provider-owned property and booking summary |\n| provider-business-services | Provider Business Services requests, Premium Membership requests, tenant records, successful move-in confirmation and provider-wide placement-fee threshold, promotion/QR requests and email-based payment-information requests |\n| provider-tenant-reminders | Scheduled 12-hour tenant-detail WhatsApp template trigger |
+| provider-property-insights | Provider-owned property and booking summary |\n| provider-business-services | Legacy provider service handlers for tenant records, move-in confirmation, property promotion and QR requests |\n| provider-membership | Database-driven Free/Premium Membership menus, package eligibility, subscription checks and payment requisitions |\n| provider-tenant-reminders | Scheduled 12-hour tenant-detail WhatsApp template trigger |
 | about-us | Shared company information endpoint |
 | provider-booking-webhook | Legacy/internal provider booking RPC endpoint; retain until callers and compatibility are verified |
 | jeff-conversation | Legacy Student conversation endpoint retained during transition |
@@ -75,3 +75,14 @@ Schedule `provider-tenant-reminders` to run every 5 minutes using Supabase Cron 
 - Providers explicitly confirm **Successful Accommodation** only after the student has moved in, or record **Student Has Not Moved In**. Booking acceptance by itself never creates a successful placement.
 - Successful move-ins are counted across all properties under the same provider. At the fifth successful placement, every accrued placement-fee record for that provider changes to payable. The commission amount remains unset until Garikai staff apply the agreed fee schedule; no amount is invented by the system.
 - Placement confirmations are idempotent per booking. The database RPC locks the tenant record and enforces one placement ledger row per booking.
+
+## Provider Membership workflow
+
+The provider main menu label is **Membership**.
+
+- Free Membership packages are loaded from `provider_membership_packages`: Tenant Management (available for a tenant staying at least two days), Membership Record (payment/subscription history), and Property Analytics (property statistics). Selecting one creates a `provider_membership_requests` record for the future Garikai administration website. Free package prices are constrained to zero.
+- Premium Membership package options are loaded from the same table: Boost Your Property Market - Tenant Placement Commission; QR Code Marketing - Tenant Placement Commission; Business Partnerships and Referral Commissions; Property Market Intelligence; and Subscribe to all (1,2,4).
+- The selected Premium package is checked against the provider's active, unexpired subscription before the service is opened. If no active subscription exists, the provider chooses monthly/yearly duration and ZWG/USD currency.
+- The package catalogue stores package price, VAT amount, discount amount and reason, and the long-form `what_you_are_paying_for` explanation. Total is calculated as package price minus discount plus VAT; it is not stored in the package catalogue.
+- `package_price` is nullable for Premium variants until Garikai configures the actual price. The workflow will not generate a misleading payment requisition while the selected package/currency/duration has no configured price.
+- A configured subscription creates a pending-payment membership record and a payment requisition snapshot for the future administration/payment workflow. It does not activate the membership until payment is confirmed by the payment workflow.
