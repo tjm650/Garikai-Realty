@@ -48,7 +48,7 @@ async function premiumMenu() {
   const q = await db.from("provider_membership_packages")
     .select("id,package_name,package_description")
     .eq("membership_type", "premium").eq("is_active", true)
-    .order("package_name").order("package_duration").order("currency_type");
+    .order("package_name").order("currency_type");
   if (q.error) throw q.error;
   const unique = new Map<string, any>();
   for (const p of q.data ?? []) if (!unique.has(p.package_name)) unique.set(p.package_name, p);
@@ -182,7 +182,7 @@ Deno.serve(async (req: Request) => {
       const p = await db.from("provider_membership_packages")
         .select("id,package_name,package_description,package_duration,currency_type,package_price,vat,discount,discount_reason,what_you_are_paying_for")
         .eq("package_name", (await db.from("provider_membership_packages").select("package_name").eq("id", packageId).eq("membership_type", "premium").maybeSingle()).data?.package_name ?? "")
-        .eq("membership_type", "premium").eq("package_duration", packageDuration)
+        .eq("membership_type", "premium")
         .eq("currency_type", currencyType).eq("is_active", true).maybeSingle();
       if (p.error) throw p.error;
       if (!p.data) return json({ handled: true, reply: "The selected package is not configured for " + packageDuration + " in " + currencyType + ". Please contact Garikai staff." });

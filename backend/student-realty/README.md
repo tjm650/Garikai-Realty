@@ -96,3 +96,8 @@ Tenant management and successful-placement commands are handled by the dedicated
 ## Tenant management and placement workflows
 
 Tenant Management and successful tenant placement workflows have been removed from the provider Membership WhatsApp experience. Booking acceptance no longer creates provider tenant records. The provider tenant reminder worker is disabled. Existing tenant and placement records are retained; no historical records or financial ledger entries are deleted.
+
+
+### Membership package duration
+
+`provider_membership_packages` no longer stores a `package_duration` column. Monthly/yearly duration remains a choice made during the provider's subscription/payment requisition and is stored on the resulting membership/payment record. Package catalogue rows are unique by membership type, package name, and currency.
