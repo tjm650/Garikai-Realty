@@ -70,6 +70,20 @@ async function invokeLegacy(phone: string, command: string) {
   if (!response.ok) throw new Error(result?.error ?? "Unable to open the selected service.");
   return result;
 }
+async function deliverSubscribedPackage(providerId: string, phone: string, packageId: string, packageName: string, subscriptionId: string) {
+  if (packageName.startsWith("Boost Your Property Market")) return await invokeLegacy(phone, "biz_boost");
+  if (packageName.startsWith("QR Code Marketing")) return await invokeLegacy(phone, "biz_qr");
+  const services = packageName.startsWith("Subscribe to all")
+    ? ["Boost Your Property Market", "QR Code Marketing", "Property Market Intelligence"]
+    : [packageName];
+  for (const service of services) {
+    await createRequest(providerId, "premium_service_request", {
+      package_name: packageName, active_subscription_id: subscriptionId, service, source: "provider_whatsapp"
+    }, packageId);
+  }
+  return { handled: true, reply: "Your active subscription for " + packageName + " has been verified. Your service request has been sent to the Garikai administration system.", interactive: { type: "button", buttons: [{ id: "mem_premium", title: "Premium Packages" }, { id: "mem_menu", title: "Membership" }] } };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   if (!SECRET || req.headers.get("x-jeff-provider-secret") !== SECRET) return json({ error: "unauthorized" }, 401);
@@ -113,7 +127,29 @@ Deno.serve(async (req: Request) => {
         .eq("id", selectedPackage[1]).eq("membership_type", "premium").eq("is_active", true).maybeSingle();
       if (p.error) throw p.error;
       if (!p.data) return json({ handled: true, reply: "That Premium package is unavailable. Please reopen Premium Membership." });
-      return json({ handled: true, reply: "Selected package: " + p.data.package_name + "\n\n" + (p.data.package_description || "") + "\n\nChoose your subscription duration.", interactive: list("Choose package duration.", "Package Duration", [
+      const active = await db.from("provider_memberships")
+        .select("id,expires_at,provider_membership_packages!inner(package_name)")
+        .eq("provider_id", provider.id).eq("status", "active")
+        .eq("provider_membership_packages.package_name", p.data.package_name)
+        .gt("expires_at", new Date().toISOString()).order("expires_at", { ascending: false }).limit(1);
+      if (active.error) throw active.error;
+      if (active.data?.length) {
+        const result = await deliverSubscribedPackage(provider.id, phone, p.data.id, p.data.package_name, active.data[0].id);
+        return json({ ...result, handled: true });
+      }
+      return json({ handled: true, reply: "You have not subscribed to this package. Select Proceed to subscribe.\n\n" + p.data.package_name, interactive: { type: "button", buttons: [
+        { id: "mem_proceed_" + p.data.id, title: "Proceed to Subscribe" },
+        { id: "mem_premium", title: "Back to Packages" }
+      ] } });
+    }
+
+    const proceed = cmd.match(/^mem_proceed_([0-9a-f-]{36})$/i);
+    if (proceed) {
+      const p = await db.from("provider_membership_packages").select("id,package_name")
+        .eq("id", proceed[1]).eq("membership_type", "premium").eq("is_active", true).maybeSingle();
+      if (p.error) throw p.error;
+      if (!p.data) return json({ handled: true, reply: "Package not found. Please reopen Premium Membership." });
+      return json({ handled: true, reply: "Package: " + p.data.package_name + "\nChoose your package duration.", interactive: list("Choose package duration.", "Package Duration", [
         { id: "mem_duration_" + p.data.id + "_monthly", title: "Monthly" },
         { id: "mem_duration_" + p.data.id + "_yearly", title: "Yearly" },
         { id: "mem_premium", title: "Back to Premium Packages" }
@@ -142,33 +178,6 @@ Deno.serve(async (req: Request) => {
         .eq("currency_type", currencyType).eq("is_active", true).maybeSingle();
       if (p.error) throw p.error;
       if (!p.data) return json({ handled: true, reply: "The selected package is not configured for " + packageDuration + " in " + currencyType + ". Please contact Garikai staff." });
-      const active = await db.from("provider_memberships")
-        .select("id,expires_at,provider_membership_packages!inner(package_name)")
-        .eq("provider_id", provider.id).eq("status", "active")
-        .eq("provider_membership_packages.package_name", p.data.package_name)
-        .gt("expires_at", new Date().toISOString()).order("expires_at", { ascending: false }).limit(1);
-      if (active.error) throw active.error;
-      if (active.data?.length) {
-        const name = String(p.data.package_name);
-        if (name.startsWith("Boost Your Property Market")) {
-          const result = await invokeLegacy(phone, "biz_boost");
-          return json({ ...result, handled: true });
-        }
-        if (name.startsWith("QR Code Marketing")) {
-          const result = await invokeLegacy(phone, "biz_qr");
-          return json({ ...result, handled: true });
-        }
-        const targets = name.startsWith("Subscribe to all")
-          ? ["premium_service_request","premium_service_request","premium_service_request"]
-          : ["premium_service_request"];
-        const services = name.startsWith("Subscribe to all")
-          ? ["Boost Your Property Market","QR Code Marketing","Property Market Intelligence"]
-          : [name];
-        for (let i=0;i<targets.length;i++) {
-          await createRequest(provider.id, targets[i], { package_name: name, active_subscription_id: active.data[0].id, service: services[i], source: "provider_whatsapp" }, p.data.id);
-        }
-        return json({ handled: true, reply: "Your active subscription for " + name + " has been verified. Your service request has been sent to the Garikai administration system.", interactive: { type: "button", buttons: [{ id: "mem_premium", title: "Premium Packages" }, { id: "mem_menu", title: "Membership" }] } });
-      }
       if (p.data.package_price === null || p.data.package_price === undefined) {
         return json({ handled: true, reply: "You have not subscribed to " + p.data.package_name + ". The package price for " + packageDuration + " (" + currencyType + ") has not yet been configured. Please contact Garikai staff to complete the subscription requisition.", interactive: { type: "button", buttons: [{ id: "mem_premium", title: "Premium Packages" }, { id: "mem_menu", title: "Membership" }] } });
       }
