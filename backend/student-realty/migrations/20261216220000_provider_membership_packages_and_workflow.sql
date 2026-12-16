@@ -74,9 +74,9 @@ revoke all on public.provider_membership_packages, public.provider_membership_re
 insert into public.provider_membership_packages
   (membership_type, package_name, package_description, package_duration, currency_type, package_price, vat, discount, discount_reason, what_you_are_paying_for)
 values
-  ('free','Tenant Management','Available for a tenant staying 2 days and above. Submit a request for Garikai staff to assist.','', 'ZWG',0,0,0,null,'Free membership tenant management request.'),
-  ('free','Membership Record','Request your payment and subscription history.','', 'ZWG',0,0,0,null,'Free membership record request.'),
-  ('free','Property Analytics','Request property statistics and performance information.','', 'ZWG',0,0,0,null,'Free property analytics request.')
+  ('free','Tenant Management','Available for a tenant staying 2 days and above. Submit a request for Garikai staff to assist.',null, 'ZWG',0,0,0,null,'Free membership tenant management request.'),
+  ('free','Membership Record','Request your payment and subscription history.',null, 'ZWG',0,0,0,null,'Free membership record request.'),
+  ('free','Property Analytics','Request property statistics and performance information.',null, 'ZWG',0,0,0,null,'Free property analytics request.')
 on conflict do nothing;
 
 do $$
