@@ -55,11 +55,11 @@ _You can only manage verified properties._`;
       if (clearedAccountEdit.error) throw clearedAccountEdit.error;
       return json({ handled: true, reply: greeting, interactive: { ...PROVIDER_MENU} });
     }
-    if (["menu_membership", "membership", "mem_menu"].includes(cmd) || cmd.startsWith("mem_")) {
+    if (["menu_membership", "membership", "mem_menu", "biz_premium", "biz_services_back"].includes(cmd) || cmd.startsWith("mem_")) {
       const response = await fetch(SUPA + "/functions/v1/provider-membership", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-jeff-provider-secret": secret },
-        body: JSON.stringify({ phone_number: phone, message })
+        body: JSON.stringify({ phone_number: phone, message: cmd === "biz_premium" ? "mem_premium" : cmd === "biz_services_back" ? "mem_menu" : message })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result?.error ?? "Membership request failed");
