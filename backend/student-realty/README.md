@@ -86,3 +86,16 @@ The provider main menu label is **Membership**.
 - The package catalogue stores package price, VAT amount, discount amount and reason, and the long-form `what_you_are_paying_for` explanation. Total is calculated as package price minus discount plus VAT; it is not stored in the package catalogue.
 - `package_price` is nullable for Premium variants until Garikai configures the actual price. The workflow will not generate a misleading payment requisition while the selected package/currency/duration has no configured price.
 - A configured subscription creates a pending-payment membership record and a payment requisition snapshot for the future administration/payment workflow. It does not activate the membership until payment is confirmed by the payment workflow.
+
+
+## Provider Membership workflow
+
+The provider main menu uses **Membership** and routes to the dedicated `provider-membership` Edge Function. Membership has separate Free and Premium menus.
+
+- **Free Membership** packages are loaded from `provider_membership_packages` and have a package price of zero. Tenant Management, Membership Record, and Property Analytics create requests in `provider_membership_requests` for the future Garikai administration website.
+- **Premium Membership** packages are loaded from the same catalogue. The catalogue contains the five premium offerings shown in the Membership workflow. Each offering can have monthly/yearly and ZWG/USD variants.
+- A provider with an active, unexpired subscription to a selected package is routed to the included service workflow. Providers without an active subscription are shown the subscription requisition steps: duration, currency, item price, discount and reason, VAT, calculated total, and the long-form “What you are paying for” explanation.
+- The package catalogue stores the base package price, VAT amount, discount amount, discount reason, duration, currency, description, and “What you are paying for”. **Total price is calculated at request time as package price - discount + VAT; it is not stored on the package catalogue.** A subscription/payment requisition keeps a snapshot of the amount presented at the time of request.
+- Premium package prices are intentionally left unconfigured until Garikai sets the approved amounts. A package with no configured price cannot create a payment requisition. No price or VAT rate is invented.
+- The new tables are service-role-only with RLS enabled. The future admin website will manage package catalogue entries, review Free Membership requests, and manage subscription/payment statuses.
+- The separate `provider-business-services` function remains responsible for the existing provider property-promotion, QR request, tenant-management, and payment-information request workflows.
