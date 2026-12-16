@@ -86,3 +86,8 @@ The provider main menu label is **Membership**.
 - The package catalogue stores package price, VAT amount, discount amount and reason, and the long-form `what_you_are_paying_for` explanation. Total is calculated as package price minus discount plus VAT; it is not stored in the package catalogue.
 - `package_price` is nullable for Premium variants until Garikai configures the actual price. The workflow will not generate a misleading payment requisition while the selected package/currency/duration has no configured price.
 - A configured subscription creates a pending-payment membership record and a payment requisition snapshot for the future administration/payment workflow. It does not activate the membership until payment is confirmed by the payment workflow.
+
+
+## Tenant management and successful placement routing
+
+Tenant management and successful-placement commands are handled by the dedicated `provider-membership` Edge Function. The booking engine remains responsible for creating a pending tenant record when a provider accepts a booking; the reminder worker remains responsible for the delayed tenant-details WhatsApp reminder. The legacy `provider-business-services` function continues to handle property promotion, QR marketing, and payment-information requests only.
