@@ -34,7 +34,7 @@ async function membershipMenu() {
 async function freeMenu() {
   const q = await db.from("provider_membership_packages")
     .select("id,package_name,package_description")
-    .eq("membership_type", "free").eq("is_active", true).order("package_name");
+    .eq("membership_type", "free").eq("is_active", true).neq("package_name", "Tenant Management").order("package_name");
   if (q.error) throw q.error;
   const rows = (q.data ?? []).map((p: any) => ({
     id: "mem_free_" + p.id,
