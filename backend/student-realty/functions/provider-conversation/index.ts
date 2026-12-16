@@ -66,14 +66,7 @@ _You can only manage verified properties._`;
       return json({ ...result, handled: true });
     }
     if (cmd === "biz_tenant_management" || cmd.startsWith("tenant_")) {
-      const response = await fetch(SUPA + "/functions/v1/provider-membership", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-jeff-provider-secret": secret },
-        body: JSON.stringify({ phone_number: phone, message })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result?.error ?? "Membership tenant request failed");
-      return json({ ...result, handled: true });
+      return json({ handled: true, reply: "Tenant management and placement workflows are currently unavailable." });
     }
     if (cmd.startsWith("biz_")) {
       const response = await fetch(SUPA + "/functions/v1/provider-business-services", {
