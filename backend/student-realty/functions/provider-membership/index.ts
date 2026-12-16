@@ -135,8 +135,10 @@ Deno.serve(async (req: Request) => {
         .eq("currency_type", currencyType).eq("is_active", true).maybeSingle();
       if (p.error) throw p.error;
       if (!p.data) return json({ handled: true, reply: "The selected package is not configured for " + packageDuration + " in " + currencyType + ". Please contact Garikai staff." });
-      const active = await db.from("provider_memberships").select("id,expires_at")
-        .eq("provider_id", provider.id).eq("package_id", p.data.id).eq("status", "active")
+      const active = await db.from("provider_memberships")
+        .select("id,expires_at,provider_membership_packages!inner(package_name)")
+        .eq("provider_id", provider.id).eq("status", "active")
+        .eq("provider_membership_packages.package_name", p.data.package_name)
         .gt("expires_at", new Date().toISOString()).order("expires_at", { ascending: false }).limit(1);
       if (active.error) throw active.error;
       if (active.data?.length) {
