@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
     const free = cmd.match(/^mem_free_([0-9a-f-]{36})$/i);
     if (free) {
       const p = await db.from("provider_membership_packages")
-        .select("id,membership_type,package_name,package_description,package_price")
+        .select("id,membership_type,package_name,package_description")
         .eq("id", free[1]).eq("membership_type", "free").eq("is_active", true).maybeSingle();
       if (p.error) throw p.error;
       if (!p.data) return json({ handled: true, reply: "That free membership option is no longer available. Please reopen Membership." });
