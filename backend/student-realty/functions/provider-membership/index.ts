@@ -48,7 +48,7 @@ async function premiumMenu() {
   const q = await db.from("provider_membership_packages")
     .select("id,package_name,package_description")
     .eq("membership_type", "premium").eq("is_active", true)
-    .order("package_name").order("currency_type");
+    .order("package_name");
   if (q.error) throw q.error;
   const unique = new Map<string, any>();
   for (const p of q.data ?? []) if (!unique.has(p.package_name)) unique.set(p.package_name, p);
