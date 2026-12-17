@@ -48,7 +48,7 @@ async function premiumMenu() {
   const q = await db.from("provider_membership_packages")
     .select("id,package_name,package_description")
     .eq("membership_type", "premium").eq("is_active", true)
-    .order("package_name").order("currency_type");
+    .order("package_name");
   if (q.error) throw q.error;
   const unique = new Map<string, any>();
   for (const p of q.data ?? []) if (!unique.has(p.package_name)) unique.set(p.package_name, p);
@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
     const free = cmd.match(/^mem_free_([0-9a-f-]{36})$/i);
     if (free) {
       const p = await db.from("provider_membership_packages")
-        .select("id,membership_type,package_name,package_description,package_price")
+        .select("id,membership_type,package_name,package_description")
         .eq("id", free[1]).eq("membership_type", "free").eq("is_active", true).maybeSingle();
       if (p.error) throw p.error;
       if (!p.data) return json({ handled: true, reply: "That free membership option is no longer available. Please reopen Membership." });
@@ -180,18 +180,17 @@ Deno.serve(async (req: Request) => {
     if (currency) {
       const packageId = currency[1], packageDuration = currency[2], currencyType = currency[3].toUpperCase();
       const p = await db.from("provider_membership_packages")
-        .select("id,package_name,package_description,package_duration,currency_type,package_price,vat,discount,discount_reason,what_you_are_paying_for")
-        .eq("package_name", (await db.from("provider_membership_packages").select("package_name").eq("id", packageId).eq("membership_type", "premium").maybeSingle()).data?.package_name ?? "")
-        .eq("membership_type", "premium")
-        .eq("currency_type", currencyType).eq("is_active", true).maybeSingle();
+        .select("id,package_name,package_description,package_price_zwg,package_price_usd,vat_zwg,vat_usd,discount_zwg,discount_usd,discount_reason,what_you_are_paying_for")
+        .eq("id", packageId).eq("membership_type", "premium").eq("is_active", true).maybeSingle();
       if (p.error) throw p.error;
-      if (!p.data) return json({ handled: true, reply: "The selected package is not configured for " + packageDuration + " in " + currencyType + ". Please contact Garikai staff." });
-      if (p.data.package_price === null || p.data.package_price === undefined) {
+      if (!p.data) return json({ handled: true, reply: "The selected package is not available. Please contact Garikai staff." });
+      const configuredPrice = currencyType === "ZWG" ? p.data.package_price_zwg : p.data.package_price_usd;
+      if (configuredPrice === null || configuredPrice === undefined) {
         return json({ handled: true, reply: "You have not subscribed to " + p.data.package_name + ". The package price for " + packageDuration + " (" + currencyType + ") has not yet been configured. Please contact Garikai staff to complete the subscription requisition.", interactive: { type: "button", buttons: [{ id: "mem_premium", title: "Premium Packages" }, { id: "mem_menu", title: "Membership" }] } });
       }
-      const base = Number(p.data.package_price);
-      const discountAmount = Number(p.data.discount ?? 0);
-      const vatAmount = Number(p.data.vat ?? 0);
+      const base = Number(configuredPrice);
+      const discountAmount = Number(currencyType === "ZWG" ? p.data.discount_zwg ?? 0 : p.data.discount_usd ?? 0);
+      const vatAmount = Number(currencyType === "ZWG" ? p.data.vat_zwg ?? 0 : p.data.vat_usd ?? 0);
       const total = Math.max(0, base - discountAmount + vatAmount);
       const details = {
         package_name: p.data.package_name, package_description: p.data.package_description,

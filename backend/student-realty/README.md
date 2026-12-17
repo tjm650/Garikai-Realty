@@ -101,3 +101,8 @@ Tenant Management and successful tenant placement workflows have been removed fr
 ### Membership package duration
 
 `provider_membership_packages` no longer stores a `package_duration` column. Monthly/yearly duration remains a choice made during the provider's subscription/payment requisition and is stored on the resulting membership/payment record. Package catalogue rows are unique by membership type, package name, and currency.
+
+
+### Membership package pricing by currency
+
+`provider_membership_packages` stores one row per membership package with independent `package_price_zwg` and `package_price_usd`, `vat_zwg` and `vat_usd`, and `discount_zwg` and `discount_usd` values. The catalogue no longer has a currency selector column. Providers still choose ZWG or USD during the subscription requisition; the Membership Edge Function selects the matching price, VAT, and discount fields and calculates the total. Free package amounts are zero in both currencies.
