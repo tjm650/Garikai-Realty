@@ -1,0 +1,69 @@
+{
+  "name": "MarketingPackage",
+  "type": "object",
+  "properties": {
+    "package_name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "benefits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "period": {
+      "type": "string"
+    },
+    "price_usd": {
+      "type": "number"
+    },
+    "price_zwg": {
+      "type": "number"
+    },
+    "vat_usd": {
+      "type": "number"
+    },
+    "vat_zwg": {
+      "type": "number"
+    },
+    "discount_usd": {
+      "type": "number"
+    },
+    "discount_zwg": {
+      "type": "number"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "package_name",
+    "is_active"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}

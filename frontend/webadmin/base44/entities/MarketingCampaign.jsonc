@@ -1,0 +1,118 @@
+{
+  "name": "MarketingCampaign",
+  "type": "object",
+  "properties": {
+    "source_request_id": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "property_id": {
+      "type": "string"
+    },
+    "package_id": {
+      "type": "string"
+    },
+    "campaign_name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "objective": {
+      "type": "string"
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ends_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "budget": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "ZWG"
+      ]
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "WhatsApp",
+          "Facebook",
+          "Instagram",
+          "TikTok",
+          "Google",
+          "Email",
+          "Print",
+          "Campus activation"
+        ]
+      }
+    },
+    "progress": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "scheduled",
+        "active",
+        "paused",
+        "completed",
+        "cancelled"
+      ]
+    },
+    "planned_activities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "actual_activities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider_id",
+    "property_id",
+    "campaign_name",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}

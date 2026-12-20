@@ -1,0 +1,90 @@
+{
+  "name": "MembershipRecord",
+  "type": "object",
+  "properties": {
+    "provider_id": {
+      "type": "string"
+    },
+    "package_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_payment",
+        "active",
+        "expired",
+        "cancelled"
+      ]
+    },
+    "package_period": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "yearly"
+      ]
+    },
+    "currency_type": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "ZWG"
+      ]
+    },
+    "package_price": {
+      "type": "number"
+    },
+    "vat": {
+      "type": "number"
+    },
+    "discount": {
+      "type": "number"
+    },
+    "discount_reason": {
+      "type": "string"
+    },
+    "total_price": {
+      "type": "number"
+    },
+    "what_you_are_paying_for": {
+      "type": "string"
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "provider_id",
+    "package_id",
+    "status",
+    "package_period",
+    "currency_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}
