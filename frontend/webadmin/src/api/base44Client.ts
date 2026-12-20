@@ -1,4 +1,6 @@
 import { createClient } from "@base44/sdk";
-const appId = import.meta.env.VITE_BASE44_APP_ID;
-if (!appId) throw new Error("VITE_BASE44_APP_ID is required. Link this frontend to the Garikai Realty Base44 app.");
+
+// Public Base44 application identifier supplied for Garikai Realty.
+const appId = import.meta.env.VITE_BASE44_APP_ID || "6b25536d1561a0438c9b1ea3";
+
 export const base44 = createClient({ appId });
