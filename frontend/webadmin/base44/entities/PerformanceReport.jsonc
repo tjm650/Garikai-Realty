@@ -1,0 +1,83 @@
+{
+  "name": "PerformanceReport",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "property_id": {
+      "type": "string"
+    },
+    "campaign_id": {
+      "type": "string"
+    },
+    "package_id": {
+      "type": "string"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "activities": {
+      "type": "string"
+    },
+    "observations": {
+      "type": "string"
+    },
+    "prepared_by": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "final"
+      ]
+    },
+    "recipient_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "emailed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "title",
+    "provider_id",
+    "property_id",
+    "period_start",
+    "period_end",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}

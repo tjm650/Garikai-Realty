@@ -1,0 +1,81 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string"
+    },
+    "provider_reference": {
+      "type": "string"
+    },
+    "customer_name": {
+      "type": "string"
+    },
+    "customer_type": {
+      "type": "string"
+    },
+    "service": {
+      "type": "string",
+      "enum": [
+        "student_premium_membership",
+        "provider_membership",
+        "premium_marketing_membership",
+        "business_partnership",
+        "other_platform_service"
+      ]
+    },
+    "amount": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "ZWG"
+      ]
+    },
+    "payment_method": {
+      "type": "string"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "successful",
+        "failed"
+      ]
+    }
+  },
+  "required": [
+    "reference",
+    "service",
+    "amount",
+    "currency",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}

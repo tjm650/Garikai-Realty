@@ -1,0 +1,48 @@
+{
+  "name": "CampaignHistory",
+  "type": "object",
+  "properties": {
+    "campaign_id": {
+      "type": "string"
+    },
+    "previous_status": {
+      "type": "string"
+    },
+    "new_status": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "acting_admin_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "campaign_id",
+    "new_status",
+    "acting_admin_name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}

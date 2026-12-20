@@ -1,0 +1,81 @@
+{
+  "name": "PropertyPerformance",
+  "type": "object",
+  "properties": {
+    "provider_id": {
+      "type": "string"
+    },
+    "property_id": {
+      "type": "string"
+    },
+    "campaign_id": {
+      "type": "string"
+    },
+    "impressions": {
+      "type": "number"
+    },
+    "reach": {
+      "type": "number"
+    },
+    "views": {
+      "type": "number"
+    },
+    "clicks": {
+      "type": "number"
+    },
+    "inquiries": {
+      "type": "number"
+    },
+    "whatsapp_clicks": {
+      "type": "number"
+    },
+    "shares": {
+      "type": "number"
+    },
+    "saves": {
+      "type": "number"
+    },
+    "leads": {
+      "type": "number"
+    },
+    "conversions": {
+      "type": "number"
+    },
+    "metric_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "source": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "property_id",
+    "metric_date"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}
