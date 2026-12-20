@@ -2,6 +2,16 @@
 
 This directory contains the TanStack Start frontend and Base44 entity definitions for the internal Garikai Realty administration console.
 
+## Vercel deployment
+
+The Vercel project is configured with this directory as its Root Directory: `frontend/webadmin`.
+- Framework preset: TanStack Start
+- Node.js: 22.x
+- Install command: `npm install`
+- Build command: `npm run build`
+
+Keep shared source dependencies inside this directory or enable Vercel's source-files-outside-root setting.
+
 ## Connected Base44 application
 
 - App ID: `6b25536d1561a0438c9b1ea3`
