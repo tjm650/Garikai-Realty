@@ -1,0 +1,71 @@
+{
+  "name": "AdminAccount",
+  "type": "object",
+  "properties": {
+    "admin_id": {
+      "type": "string"
+    },
+    "first_name": {
+      "type": "string"
+    },
+    "surname": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "phone_number": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "executive",
+        "customer_service",
+        "operational",
+        "finance",
+        "marketing"
+      ]
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_login_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "admin_id",
+    "first_name",
+    "surname",
+    "email",
+    "role",
+    "is_active"
+  ],
+  "rls": {
+    "read": {
+      "data.email": "{{user.email}}"
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}

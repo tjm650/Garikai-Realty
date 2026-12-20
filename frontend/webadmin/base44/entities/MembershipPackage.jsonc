@@ -1,0 +1,74 @@
+{
+  "name": "MembershipPackage",
+  "type": "object",
+  "properties": {
+    "membership_type": {
+      "type": "string",
+      "enum": [
+        "free",
+        "premium"
+      ]
+    },
+    "package_name": {
+      "type": "string"
+    },
+    "package_description": {
+      "type": "string"
+    },
+    "what_you_are_paying_for": {
+      "type": "string"
+    },
+    "discount_reason": {
+      "type": "string"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "package_price_usd": {
+      "type": "number"
+    },
+    "package_price_zwg": {
+      "type": "number"
+    },
+    "vat_usd": {
+      "type": "number"
+    },
+    "vat_zwg": {
+      "type": "number"
+    },
+    "discount_usd": {
+      "type": "number"
+    },
+    "discount_zwg": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "membership_type",
+    "package_name",
+    "is_active"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}

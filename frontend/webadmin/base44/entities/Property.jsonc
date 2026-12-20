@@ -1,0 +1,209 @@
+{
+  "name": "Property",
+  "type": "object",
+  "properties": {
+    "provider_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "property_no": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "property_type": {
+      "type": "string",
+      "enum": [
+        "House",
+        "Flat",
+        "Cottage",
+        "Boarding house",
+        "Student residence",
+        "Room"
+      ]
+    },
+    "address": {
+      "type": "string"
+    },
+    "street": {
+      "type": "string"
+    },
+    "house_number": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string",
+      "enum": [
+        "Bulawayo"
+      ]
+    },
+    "suburb_name": {
+      "type": "string",
+      "enum": [
+        "Hillside",
+        "Ascot",
+        "Khumalo",
+        "Mahatshula",
+        "Nkulumane",
+        "Burnside",
+        "Bradfield",
+        "Suburbs"
+      ]
+    },
+    "density_category": {
+      "type": "string",
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ]
+    },
+    "bedrooms": {
+      "type": "integer"
+    },
+    "bathrooms": {
+      "type": "integer"
+    },
+    "total_rooms": {
+      "type": "integer"
+    },
+    "available_rooms": {
+      "type": "integer"
+    },
+    "available_1h_rooms": {
+      "type": "integer"
+    },
+    "available_2h_rooms": {
+      "type": "integer"
+    },
+    "available_3h_rooms": {
+      "type": "integer"
+    },
+    "available_4h_rooms": {
+      "type": "integer"
+    },
+    "total_1h_rooms": {
+      "type": "integer"
+    },
+    "total_2h_rooms": {
+      "type": "integer"
+    },
+    "total_3h_rooms": {
+      "type": "integer"
+    },
+    "total_4h_rooms": {
+      "type": "integer"
+    },
+    "price": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "ZWG"
+      ]
+    },
+    "price_per_semester": {
+      "type": "number"
+    },
+    "price_per_month": {
+      "type": "number"
+    },
+    "price_per_week": {
+      "type": "number"
+    },
+    "price_per_day": {
+      "type": "number"
+    },
+    "distance_from_campus": {
+      "type": "number"
+    },
+    "campus_name": {
+      "type": "string"
+    },
+    "gender_preference": {
+      "type": "string",
+      "enum": [
+        "any",
+        "male",
+        "female",
+        "mixed"
+      ]
+    },
+    "amenities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "location": {
+      "type": "string"
+    },
+    "is_available": {
+      "type": "boolean",
+      "default": true
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "verified_by": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number",
+      "default": 0
+    },
+    "total_reviews": {
+      "type": "integer",
+      "default": 0
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider_id",
+    "name",
+    "city",
+    "is_available",
+    "verified",
+    "currency"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "id": "__server_only__"
+      }
+    }
+  }
+}
