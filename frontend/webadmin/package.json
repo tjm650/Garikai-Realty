@@ -12,6 +12,7 @@
     "@base44/sdk": "^0.8.67",
     "@tanstack/react-router": "latest",
     "@tanstack/react-start": "latest",
+    "nitro": "latest",
     "react": "latest",
     "react-dom": "latest"
   },
