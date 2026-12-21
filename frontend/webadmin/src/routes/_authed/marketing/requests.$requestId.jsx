@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
 import { ExternalLink, Loader2, MapPin, Megaphone } from "lucide-react";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ import {
   createCampaign,
 } from "@/services/marketing";
 import { listProviders, providerDisplayName } from "@/services/providers";
+import { listMembershipPackages } from "@/services/memberships";
 import { listProperties } from "@/services/properties";
 import { recordAudit } from "@/services/administration";
 import { useAdminSession } from "@/lib/useAdminSession";
@@ -36,6 +37,8 @@ const REQUEST_STATUSES = ["pending", "in_progress", "completed", "cancelled"];
 
 export default function MarketingRequestDetailPage() {
   const { requestId } = useParams();
+  const searchParams = useSearchParams();
+  const requestSource = searchParams.get("source") === "membership" ? "membership" : "service";
   const router = useRouter();
   const queryClient = useDataInvalidator();
   const session = useAdminSession();
@@ -45,20 +48,26 @@ export default function MarketingRequestDetailPage() {
   const [creatingCampaign, setCreatingCampaign] = useState(false);
   const [savingCampaign, setSavingCampaign] = useState(false);
 
-  const requestQuery = useAsyncData({ queryKey: ["marketing-request", requestId], queryFn: () => getMarketingRequest(requestId) });
+  const requestQuery = useAsyncData({ queryKey: ["marketing-request", requestId], queryFn: () => getMarketingRequest(requestId, requestSource) });
   const providersQuery = useAsyncData({ queryKey: ["providers"], queryFn: listProviders });
   const propertiesQuery = useAsyncData({ queryKey: ["properties"], queryFn: listProperties });
   const packagesQuery = useAsyncData({ queryKey: ["marketing-packages"], queryFn: listMarketingPackages });
+  const membershipPackagesQuery = useAsyncData({ queryKey: ["membership-packages"], queryFn: listMembershipPackages });
   const campaignsQuery = useAsyncData({ queryKey: ["campaigns"], queryFn: listCampaigns });
 
   const request = requestQuery.data;
   const providers = providersQuery.data || [];
   const properties = propertiesQuery.data || [];
   const packages = packagesQuery.data || [];
+  const membershipPackages = membershipPackagesQuery.data || [];
   const provider = providers.find((p) => p.id === request?.provider_id);
   const property = properties.find((p) => p.id === request?.property_id);
-  const packageRecord = packages.find((p) => p.id === request?.package_id);
-  const campaigns = (campaignsQuery.data || []).filter((campaign) => campaign.request_id === requestId || campaign.property_id === request?.property_id);
+  const packageRecord = request?.request_source === "membership"
+    ? membershipPackages.find((p) => p.id === request?.package_id)
+    : packages.find((p) => p.id === request?.package_id);
+  const campaigns = request?.request_source === "service"
+    ? (campaignsQuery.data || []).filter((campaign) => campaign.request_id === requestId || campaign.property_id === request?.property_id)
+    : [];
 
   const currentStatus = status ?? request?.status ?? "pending";
   const currentNotes = notes ?? request?.notes ?? "";
@@ -66,7 +75,7 @@ export default function MarketingRequestDetailPage() {
   const saveRequest = async () => {
     setSaving(true);
     try {
-      await updateMarketingRequest(request.id, { status: currentStatus, notes: currentNotes || null });
+      await updateMarketingRequest(request.id, { status: currentStatus }, request.request_source);
       await recordAudit({
         adminName: session.displayName,
         adminEmail: session.adminEmail,
@@ -126,11 +135,11 @@ export default function MarketingRequestDetailPage() {
         title={`Marketing request ${request.id.slice(0, 6).toUpperCase()}`}
         description={`Received ${formatDate(request.request_date || request.created_date)}${request.source ? ` via ${request.source}` : ""}`}
         meta={<div className="mt-2"><StatusBadge value={request.status} /></div>}
-        actions={
+        actions={request.request_source === "service" && request.property_id ? (
           <Button onClick={() => setCreatingCampaign(true)}>
             <Megaphone className="mr-2 h-4 w-4" /> Create campaign
           </Button>
-        }
+        ) : null}
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -151,7 +160,7 @@ export default function MarketingRequestDetailPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5">
+          {request.request_source === "service" && <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-3 font-heading text-sm font-semibold">Intended property</h3>
             <dl className="grid grid-cols-2 gap-4">
               <DetailRow label="Property name">
@@ -189,18 +198,18 @@ export default function MarketingRequestDetailPage() {
                 <MapPin className="h-4 w-4" /> Google Maps location <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
-          </div>
+          </div>}
 
           <div className="rounded-xl border border-border bg-card p-5">
-            <h3 className="mb-3 font-heading text-sm font-semibold">Membership information</h3>
+            <h3 className="mb-3 font-heading text-sm font-semibold">{request.request_source === "membership" ? "Membership request details" : "Marketing package information"}</h3>
             <dl className="grid grid-cols-2 gap-4">
               <DetailRow label="Requested package">{packageRecord?.package_name || "No package linked to this request"}</DetailRow>
-              <DetailRow label="Package period">{packageRecord?.period}</DetailRow>
+              <DetailRow label="Package period">{packageRecord?.period || packageRecord?.membership_type}</DetailRow>
               <DetailRow label="Package description" className="col-span-2">{packageRecord?.package_description}</DetailRow>
             </dl>
-            {packageRecord?.benefits?.length > 0 && (
+            {(packageRecord?.benefits || packageRecord?.what_you_are_paying_for || packageRecord?.deliverables)?.length > 0 && (
               <ul className="mt-3 space-y-1">
-                {packageRecord.benefits.map((benefit) => (
+                {(packageRecord.benefits || packageRecord.what_you_are_paying_for || packageRecord.deliverables).map((benefit) => (
                   <li key={benefit} className="flex items-start gap-2 text-[13px] text-foreground">
                     <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-brand-navy" /> {benefit}
                   </li>
@@ -227,9 +236,6 @@ export default function MarketingRequestDetailPage() {
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Admin notes">
-                <Textarea rows={4} value={currentNotes} onChange={(e) => setNotes(e.target.value)} />
-              </Field>
               <Button className="w-full" onClick={saveRequest} disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save request
@@ -237,7 +243,7 @@ export default function MarketingRequestDetailPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5">
+          {request.request_source === "service" && <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-3 font-heading text-sm font-semibold">Campaigns for this property</h3>
             {campaigns.length === 0 ? (
               <p className="text-[13px] text-muted-foreground">No campaigns have been created yet.</p>
@@ -259,11 +265,11 @@ export default function MarketingRequestDetailPage() {
                 ))}
               </ul>
             )}
-          </div>
+          </div>}
         </div>
       </div>
 
-      <Dialog open={creatingCampaign} onOpenChange={setCreatingCampaign}>
+      {request.request_source === "service" && request.property_id && <Dialog open={creatingCampaign} onOpenChange={setCreatingCampaign}>
         <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Create campaign for this request</DialogTitle>
@@ -285,7 +291,7 @@ export default function MarketingRequestDetailPage() {
             submitting={savingCampaign}
           />
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </>
   );
 }
