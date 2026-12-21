@@ -83,7 +83,7 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
         Administrator account is active
       </label>
       <p className="rounded-md bg-brand-cyan/60 px-3 py-2 text-[12px] text-brand-navy">
-        Only the Executive role can access the Administration module. Other roles use the operational modules only.
+        Only accounts with the admin profile role can access the Administration module. Other roles use operational modules only.
       </p>
       <div className="flex justify-end border-t border-border pt-3">
         <Button type="submit" disabled={submitting}>

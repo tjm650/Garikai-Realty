@@ -13,7 +13,7 @@ export function NotFound({ children }) {
           Go back
         </Button>
         <Button asChild>
-          <Link href="/">Start over</Link>
+          <Link href="/dashboard">Start over</Link>
         </Button>
       </div>
     </div>

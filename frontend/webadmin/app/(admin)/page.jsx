@@ -1,3 +1,5 @@
-"use client";
+import { redirect } from "next/navigation";
 
-export { default } from "@/routes/_authed/index";
+export default function AdminIndexPage() {
+  redirect("/signin");
+}

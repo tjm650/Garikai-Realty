@@ -10,16 +10,14 @@ import {
 } from "lucide-react";
 
 /**
- * Sidebar information architecture — Section 5 of the Garikai Realty
- * administration specification. `executiveOnly` groups are hidden from every
- * administrator whose role is not Executive.
+ * Administration navigation is visible only to users with the `admin` profile role.
  */
 export const NAV_GROUPS = [
   {
     key: "dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
-    to: "/",
+    to: "/dashboard",
     items: [],
   },
   {
@@ -88,7 +86,7 @@ export const NAV_GROUPS = [
     label: "Administration",
     icon: ShieldCheck,
     to: "/administration/accounts",
-    executiveOnly: true,
+    adminOnly: true,
     items: [
       { label: "Admin Accounts", to: "/administration/accounts" },
       { label: "Admin Activity / Audit Records", to: "/administration/activity" },
@@ -98,7 +96,7 @@ export const NAV_GROUPS = [
 
 /** Visible navigation for the signed-in administrator's role. */
 export function navGroupsForRole(role) {
-  return NAV_GROUPS.filter((g) => !g.executiveOnly || role === "executive");
+  return NAV_GROUPS.filter((group) => !group.adminOnly || role === "admin");
 }
 
 /** Longest matching navigation entry, used by the top bar for title and breadcrumbs. */

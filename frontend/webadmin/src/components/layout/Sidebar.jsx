@@ -17,7 +17,7 @@ function groupIsActive(pathname, group) {
 
 export function Brand({ collapsed }) {
   return (
-    <Link href="/" className="flex items-center gap-3 px-4 py-5">
+    <Link href="/dashboard" className="flex items-center gap-3 px-4 py-5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
         GR
       </span>

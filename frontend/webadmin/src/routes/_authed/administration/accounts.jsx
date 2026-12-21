@@ -74,7 +74,7 @@ export default function AdminAccountsPage() {
       key: "role",
       header: "Role",
       sortValue: (row) => row.role,
-      render: (row) => <StatusBadge value={row.role} tone={row.role === "executive" ? "brand" : "neutral"} label={ROLE_LABELS[row.role] || row.role} />,
+      render: (row) => <StatusBadge value={row.role} tone={row.role === "admin" ? "brand" : "neutral"} label={ROLE_LABELS[row.role] || row.role} />,
     },
     {
       key: "is_active",
@@ -102,7 +102,7 @@ export default function AdminAccountsPage() {
     <>
       <PageHeader
         title="Admin Accounts"
-        description="Administrative accounts for the Garikai Realty Admin team. Only Executive administrators can manage this module."
+        description="Administrative accounts for the Garikai Realty Admin team. Only users with the admin profile role can manage this module."
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="mr-2 h-4 w-4" /> Add Administrator

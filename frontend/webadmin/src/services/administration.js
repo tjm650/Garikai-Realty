@@ -3,10 +3,10 @@ import { dataStore, fetchAll, fetchWhere } from "@/services/api";
 const Accounts = () => dataStore.entities.AdminAccount;
 const Audit = () => dataStore.entities.AuditLog;
 
-export const ADMIN_ROLES = ["executive", "customer_service", "operational", "finance", "marketing"];
+export const ADMIN_ROLES = ["admin", "customer_service", "operational", "finance", "marketing"];
 
 export const ROLE_LABELS = {
-  executive: "Executive",
+  admin: "Admin",
   customer_service: "Customer Service",
   operational: "Operational",
   finance: "Finance",

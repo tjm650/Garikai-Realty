@@ -32,7 +32,7 @@ export default function Topbar({ onOpenMobileNav, role, adminName }) {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/">Admin</Link>
+                <Link href="/dashboard">Admin</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {location?.group && location.group !== location.label && (

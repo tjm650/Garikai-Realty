@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-No environment variables, Supabase URL, or Supabase key are needed to run the frontend. Preview records are saved in this browser's local storage and are not shared with other users or devices. Authentication and backend email delivery are not enabled in this frontend-only version; email actions open a draft in the device's email app.
+No environment variables, Supabase URL, or Supabase key are needed to run the frontend. Preview records are saved in this browser's local storage and are not shared with other users or devices. `/` opens the `/signin` screen and the dashboard is available at `/dashboard`. The sign-in page is a frontend scaffold only: Supabase Auth and user-profile role verification must be configured before sign-in or route protection is enabled. The Administration navigation group is shown only when the session profile role is `admin`. Backend email delivery is also not enabled; email actions open a draft in the device's email app.
 
 The restored interface includes the dashboard, provider and property management, membership packages and records, marketing requests, packages, campaigns and reports, transactions, partnerships and participants, and administration accounts and audit activity. List/detail pages and forms use local preview data until a backend is connected.
 
