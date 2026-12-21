@@ -69,7 +69,6 @@ export default function ProviderDetails({
               <DetailRow label="Business name">{provider.business_name}</DetailRow>
               <DetailRow label="Contact name">{provider.contact_name}</DetailRow>
               <DetailRow label="Gender">{provider.gender}</DetailRow>
-              <DetailRow label="Business address">{provider.business_address}</DetailRow>
               <DetailRow label="Email">
                 {provider.email ? <a className="text-primary hover:underline" href={`mailto:${provider.email}`}>{provider.email}</a> : null}
               </DetailRow>
@@ -79,9 +78,6 @@ export default function ProviderDetails({
               </DetailRow>
               <DetailRow label="Date created">{formatDate(provider.created_date)}</DetailRow>
             </dl>
-            {provider.notes && (
-              <div className="mt-4 rounded-md bg-muted/50 p-3 text-[13px] text-foreground">{provider.notes}</div>
-            )}
           </div>
 
           <div className="space-y-4">
@@ -113,8 +109,6 @@ export default function ProviderDetails({
                 <StatusBadge value={provider.verified ? "verified" : "unverified"} />
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-3">
-                <DetailRow label="Verified on">{provider.verified_at ? formatDate(provider.verified_at) : null}</DetailRow>
-                <DetailRow label="Verified by">{provider.verified_by}</DetailRow>
               </dl>
               <Button className="mt-4 w-full" size="sm" variant={provider.verified ? "outline" : "default"} onClick={onVerify} disabled={verifying}>
                 {provider.verified ? <ShieldOff className="mr-2 h-4 w-4" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
@@ -181,13 +175,12 @@ export default function ProviderDetails({
         <div>
           <h3 className="mb-2 font-heading text-sm font-semibold">Campaigns</h3>
           <MiniTable
-            head={["Campaign", "Status", "Progress", ""]}
+            head={["Campaign", "Status", ""]}
             empty="No campaigns for this provider."
             rows={campaigns.map((campaign) => (
               <TableRow key={campaign.id}>
                 <TableCell className="text-[13px] font-medium">{campaign.campaign_name}</TableCell>
                 <TableCell><StatusBadge value={campaign.status} /></TableCell>
-                <TableCell className="text-[13px]">{campaign.progress || 0}%</TableCell>
                 <TableCell>
                   <Button asChild size="sm" variant="outline" className="h-7">
                     <Link href={`/marketing/campaigns/${campaign.id}`}>Open</Link>
@@ -211,9 +204,6 @@ export default function ProviderDetails({
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-4">
             <DetailRow label="Verification status">{provider.verified ? "Verified" : "Unverified"}</DetailRow>
-            <DetailRow label="Verification date">{provider.verified_at ? formatDateTime(provider.verified_at) : null}</DetailRow>
-            <DetailRow label="Admin responsible">{provider.verified_by}</DetailRow>
-            <DetailRow label="Review notes">{provider.verification_notes}</DetailRow>
           </dl>
           <Button
             className="mt-5"
@@ -228,14 +218,14 @@ export default function ProviderDetails({
 
       <TabsContent value="communications">
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-[13px] text-muted-foreground">Emails sent to this provider from the administration console.</p>
+          <p className="text-[13px] text-muted-foreground">Email drafts open in the administrator’s email app. Delivery history is not stored by the current system.</p>
           <Button size="sm" onClick={onEmail} disabled={!provider.email}>
             <Mail className="mr-2 h-4 w-4" /> Compose email
           </Button>
         </div>
         <MiniTable
           head={["Subject", "Recipient", "Sent", "Status"]}
-          empty="No emails have been sent to this provider yet."
+          empty="Email draft history is not stored in the database."
           rows={emails.map((email) => (
             <TableRow key={email.id}>
               <TableCell className="text-[13px] font-medium">{email.subject}</TableCell>
