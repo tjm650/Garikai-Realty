@@ -3,7 +3,6 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const EMPTY = {
@@ -13,10 +12,8 @@ const EMPTY = {
   contact_name: "",
   email: "",
   phone_number: "",
-  business_address: "",
   gender: "",
   is_active: true,
-  notes: "",
 };
 
 export default function ProviderForm({ initial, onSubmit, submitting, submitLabel = "Save provider" }) {
@@ -43,9 +40,7 @@ export default function ProviderForm({ initial, onSubmit, submitting, submitLabe
       business_name: values.business_name || null,
       contact_name: values.contact_name || null,
       email: values.email || null,
-      business_address: values.business_address || null,
       gender: values.gender || null,
-      notes: values.notes || null,
     });
   };
 
@@ -112,14 +107,6 @@ export default function ProviderForm({ initial, onSubmit, submitting, submitLabe
             <Label htmlFor="email">Email address</Label>
             <Input id="email" type="email" value={values.email || ""} onChange={(e) => set("email", e.target.value)} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="business_address">Business address</Label>
-            <Input id="business_address" value={values.business_address || ""} onChange={(e) => set("business_address", e.target.value)} />
-          </div>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="notes">Administrative notes</Label>
-          <Textarea id="notes" rows={3} value={values.notes || ""} onChange={(e) => set("notes", e.target.value)} />
         </div>
         <label className="flex items-center gap-2 text-[13px] text-foreground">
           <input
