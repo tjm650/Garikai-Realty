@@ -235,7 +235,6 @@ export default function MarketingRequestDetailPage() {
                     </Link>
                     <div className="mt-1 flex items-center gap-2">
                       <StatusBadge value={campaign.status} />
-                      <span className="text-[11px] text-muted-foreground">{campaign.progress || 0}% complete</span>
                     </div>
                   </li>
                 ))}
