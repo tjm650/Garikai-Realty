@@ -76,6 +76,7 @@ export async function getActiveAdmin(accessToken) {
   const rows = await response.json();
   const profile = rows[0];
   if (!profile || profile.auth_user_id !== user.id) return null;
+  if (!["executive", "customer_service", "operational", "finance", "marketing"].includes(profile.role)) return null;
   return { ...profile, auth_user_id: user.id };
 }
 
