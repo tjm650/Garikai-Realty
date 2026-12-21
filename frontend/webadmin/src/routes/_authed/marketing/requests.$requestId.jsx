@@ -14,10 +14,8 @@ import EmptyState from "@/components/ui-extras/EmptyState";
 import Field from "@/components/ui-extras/Field";
 import CampaignForm from "@/components/marketing/CampaignForm";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Image } from "@/components/ui/image";
 import {
   getMarketingRequest,
   updateMarketingRequest,
@@ -28,8 +26,6 @@ import {
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { listMembershipPackages } from "@/services/memberships";
 import { listProperties } from "@/services/properties";
-import { recordAudit } from "@/services/administration";
-import { useAdminSession } from "@/lib/useAdminSession";
 import { formatDate, isHttpUrl } from "@/lib/format";
 
 const REQUEST_STATUSES = ["pending", "in_progress", "completed", "cancelled"];
@@ -41,9 +37,7 @@ export default function MarketingRequestDetailPage() {
   const requestSource = searchParams.get("source") === "membership" ? "membership" : "service";
   const router = useRouter();
   const queryClient = useDataInvalidator();
-  const session = useAdminSession();
   const [status, setStatus] = useState(null);
-  const [notes, setNotes] = useState(null);
   const [saving, setSaving] = useState(false);
   const [creatingCampaign, setCreatingCampaign] = useState(false);
   const [savingCampaign, setSavingCampaign] = useState(false);
@@ -70,20 +64,12 @@ export default function MarketingRequestDetailPage() {
     : [];
 
   const currentStatus = status ?? request?.status ?? "pending";
-  const currentNotes = notes ?? request?.notes ?? "";
 
   const saveRequest = async () => {
     setSaving(true);
     try {
       await updateMarketingRequest(request.id, { status: currentStatus }, request.request_source);
-      await recordAudit({
-        adminName: session.displayName,
-        adminEmail: session.adminEmail,
-        action: "Updated marketing request",
-        module: "Marketing",
-        recordRef: property?.name || request.id,
-        details: `Status: ${currentStatus}`,
-      });
+
       await queryClient.invalidateQueries({ queryKey: ["marketing-request", requestId] });
       await queryClient.invalidateQueries({ queryKey: ["marketing-requests"] });
       toast.success("Marketing request updated.");
@@ -127,7 +113,6 @@ export default function MarketingRequestDetailPage() {
     );
   }
 
-  const images = Array.isArray(property?.images) ? property.images.filter(Boolean) : [];
 
   return (
     <>
@@ -178,15 +163,6 @@ export default function MarketingRequestDetailPage() {
             </dl>
             {property?.description && (
               <p className="mt-3 rounded-md bg-muted/50 p-3 text-[13px] text-foreground">{property.description}</p>
-            )}
-            {images.length > 0 && (
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {images.slice(0, 6).map((url) => (
-                  <div key={url} className="relative aspect-[4/3] overflow-hidden rounded-md border border-border">
-                    <Image src={url} alt={`${property.name} image`} className="h-full w-full object-cover" fittingType="fill" />
-                  </div>
-                ))}
-              </div>
             )}
             {isHttpUrl(property?.location) && (
               <a
