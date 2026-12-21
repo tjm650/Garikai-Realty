@@ -17,7 +17,7 @@ const monthsAgo = (iso, months) => {
  * Everything the dashboard needs, derived from live records. USD and ZWG are
  * never combined. No student data is read here.
  */
-export async function getDashboardData() {
+export async function getDashboardData({ includePartnerships = true } = {}) {
   const [providers, properties, memberships, requests, campaigns, transactions, partnerships] = await Promise.all([
     listProviders(),
     listProperties(),
@@ -25,7 +25,7 @@ export async function getDashboardData() {
     listMarketingRequests(),
     listCampaigns(),
     listTransactions(),
-    listPartnerships(),
+    includePartnerships ? listPartnerships() : Promise.resolve([]),
   ]);
 
   const months = recentMonths(6);
