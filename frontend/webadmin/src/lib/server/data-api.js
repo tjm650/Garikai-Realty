@@ -122,6 +122,9 @@ function mapInput(entity, input, config, admin) {
     if (!config.writable.includes(target)) continue;
     output[target] = value;
   }
+  if (entity === "Property" && Object.prototype.hasOwnProperty.call(output, "city") && output.city !== "Bulawayo") {
+    throw new Error("Properties can only be registered in Bulawayo at this stage.");
+  }
   if (entity === "Property" && Object.prototype.hasOwnProperty.call(output, "verified")) {
     output.verified_at = output.verified ? new Date().toISOString() : null;
     output.verified_by_admin_id = output.verified ? admin.id : null;
@@ -231,8 +234,9 @@ async function createAdminAccount(body, admin) {
     throw new Error(userPayload.msg || userPayload.message || "Supabase Auth could not create the administrator login.");
   }
 
+  let profile;
   try {
-    const profile = await supabaseRequest("admin_profiles", {
+    profile = await supabaseRequest("admin_profiles", {
       method: "POST",
       headers: { Prefer: "return=representation" },
       body: JSON.stringify({
@@ -247,8 +251,6 @@ async function createAdminAccount(body, admin) {
         created_by: admin.id,
       }),
     });
-    await writeAudit(admin, "Created administrator account", "Administration", profile?.[0]?.id, { admin_id: adminId, role: body.role });
-    return normalize("AdminAccount", profile[0]);
   } catch (error) {
     await fetch(`${url}/auth/v1/admin/users/${userPayload.id}`, {
       method: "DELETE",
@@ -257,6 +259,8 @@ async function createAdminAccount(body, admin) {
     });
     throw error;
   }
+  await writeAudit(admin, "Created administrator account", "Administration", profile?.[0]?.id, { admin_id: adminId, role: body.role });
+  return normalize("AdminAccount", profile[0]);
 }
 
 export async function handleEntityRequest(request, entity) {
@@ -267,6 +271,20 @@ export async function handleEntityRequest(request, entity) {
   if (permission.error) return permission.error;
   const { admin } = permission;
   const method = request.method.toUpperCase();
+
+  if (method !== "GET") {
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+    if (origin && host) {
+      try {
+        if (new URL(origin).host !== host) {
+          return Response.json({ error: "Cross-origin request rejected." }, { status: 403 });
+        }
+      } catch {
+        return Response.json({ error: "Invalid request origin." }, { status: 403 });
+      }
+    }
+  }
 
   if (method !== "GET" && !WRITE_ROLES[config.module]?.includes(admin.role)) {
     return Response.json({ error: "You do not have permission to change this resource." }, { status: 403 });
