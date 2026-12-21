@@ -12,11 +12,10 @@ export const listMarketingRequests = () => fetchAll(Requests(), "-created_date",
 export const listPremiumMembershipRequests = () =>
   fetchAll(dataStore.entities.MembershipRequest, "-created_date", 300);
 
-export async function getMarketingRequest(id) {
-  const membership = await dataStore.entities.MembershipRequest.get(id);
-  if (membership) return { ...membership, request_source: "membership" };
-  const service = await Requests().get(id);
-  return service ? { ...service, request_source: "service" } : null;
+export async function getMarketingRequest(id, source = "service") {
+  const entity = source === "membership" ? dataStore.entities.MembershipRequest : Requests();
+  const row = await entity.get(id);
+  return row ? { ...row, request_source: source } : null;
 }
 export const updateMarketingRequest = (id, data, source = "service") =>
   (source === "membership" ? dataStore.entities.MembershipRequest : Requests()).update(id, data);
