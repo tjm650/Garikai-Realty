@@ -63,7 +63,7 @@ const ENTITY_CONFIG = {
   },
   AuditLog: {
     table: "admin_audit_logs", module: "Administration",
-    fields: ["id","admin_profile_id","admin_id","admin_name","action","module","record_id","details","created_at"],
+    fields: ["id","admin_profile_id","admin_id","admin_name","admin_email","action","module","record_id","details","created_at"],
     writable: [],
   },
   Partnership: {
@@ -152,7 +152,7 @@ function normalize(entity, row) {
     value.record_ref = value.record_id;
     value.details = typeof value.details === "string" ? value.details : JSON.stringify(value.details || {});
     value.created_date = value.created_at;
-    value.admin_email = "";
+    value.admin_email = value.admin_email || "";
   }
   if (entity === "CampaignHistory") value.created_date = value.changed_at;
   return value;
