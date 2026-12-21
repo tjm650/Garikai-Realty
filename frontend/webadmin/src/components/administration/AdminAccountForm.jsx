@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/ui-extras/Field";
 import { ADMIN_ROLES, ROLE_LABELS } from "@/services/administration";
@@ -16,7 +15,7 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
     phone_number: "",
     role: "customer_service",
     is_active: true,
-    notes: "",
+    password: "",
     ...(initial || {}),
   });
   const [error, setError] = useState("");
@@ -31,10 +30,11 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
     if (!values.first_name.trim() || !values.surname.trim()) return setError("First name and surname are required.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) return setError("Enter a valid email address.");
     if (!ADMIN_ROLES.includes(values.role)) return setError("Select one of the five administrator roles.");
+    if (!initial && values.password.length < 10) return setError("Set an initial password of at least 10 characters.");
     await onSubmit({
       ...values,
       phone_number: values.phone_number || null,
-      notes: values.notes || null,
+      ...(initial ? {} : { password: values.password }),
     });
   };
 
@@ -70,9 +70,9 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
           <Input value={values.phone_number || ""} onChange={(e) => set("phone_number", e.target.value)} />
         </Field>
       </div>
-      <Field label="Administrative notes">
-        <Textarea rows={2} value={values.notes || ""} onChange={(e) => set("notes", e.target.value)} />
-      </Field>
+      {!initial && <Field label="Initial password" required hint="At least 10 characters. Password is sent directly to Supabase Auth and is never stored in the admin profile.">
+        <Input type="password" autoComplete="new-password" value={values.password} onChange={(e) => set("password", e.target.value)} required minLength={10} />
+      </Field>}
       <label className="flex items-center gap-2 text-[13px]">
         <input
           type="checkbox"
@@ -83,7 +83,7 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
         Administrator account is active
       </label>
       <p className="rounded-md bg-brand-cyan/60 px-3 py-2 text-[12px] text-brand-navy">
-        Only accounts with the admin profile role can access the Administration module. Other roles use operational modules only.
+        The Executive Admin can create administrator accounts and assign one of the five approved roles.
       </p>
       <div className="flex justify-end border-t border-border pt-3">
         <Button type="submit" disabled={submitting}>
