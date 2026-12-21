@@ -9,6 +9,7 @@ import { SectionCard, FinancialSummary } from "@/components/dashboard/DashboardC
 import { AdditionsChart, RequestsChart } from "@/components/dashboard/TrendCharts";
 import { ActivityPanel, PendingTasks } from "@/components/dashboard/ActivityPanels";
 import { getDashboardData } from "@/services/dashboard";
+import { useAdminSession } from "@/lib/useAdminSession";
 import { formatDateTime } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,9 +17,11 @@ import { cn } from "@/lib/utils";
 
 export default function DashboardPage() {
   const [range, setRange] = useState("30");
+  const session = useAdminSession();
   const { data, isLoading, isError, refetch, isFetching } = useAsyncData({
-    queryKey: ["dashboard"],
-    queryFn: getDashboardData,
+    queryKey: ["dashboard", session.role],
+    queryFn: () => getDashboardData({ includePartnerships: ["executive", "customer_service", "operational"].includes(session.role) }),
+    enabled: !session.loading && Boolean(session.admin),
   });
 
   const kpis = data?.kpis;
