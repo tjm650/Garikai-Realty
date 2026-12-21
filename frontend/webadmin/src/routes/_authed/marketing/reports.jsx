@@ -46,7 +46,6 @@ export default function ReportsPage() {
       setCreating(false);
       router.push(`/marketing/reports/${report.id}`);
       toast.success("Performance report generated from recorded campaign metrics.");
-      toast.success("Report generated.");
     } catch (error) {
       toast.error(error?.message || "The report could not be generated.");
     } finally {
