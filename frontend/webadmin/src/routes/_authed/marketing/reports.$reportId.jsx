@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { Loader2, Mail, Printer } from "lucide-react";
-import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
 import EmptyState from "@/components/ui-extras/EmptyState";
@@ -40,8 +39,7 @@ export default function ReportDetailPage() {
   const report = reportQuery.data;
   const performanceQuery = useAsyncData({
     queryKey: ["performance", report?.campaign_id],
-    queryFn: () => listPerformanceByCampaign(report.campaign_id),
-    enabled: Boolean(report?.campaign_id),
+    queryFn: () => report?.campaign_id ? listPerformanceByCampaign(report.campaign_id) : Promise.resolve([]),
   });
 
   const provider = (providersQuery.data || []).find((p) => p.id === report?.provider_id);
