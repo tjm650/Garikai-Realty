@@ -8,7 +8,21 @@ const Performance = () => dataStore.entities.PropertyPerformance;
 const Reports = () => dataStore.entities.PerformanceReport;
 
 /* Marketing Requests ------------------------------------------------------ */
-export const listMarketingRequests = () => fetchAll(Requests(), "-created_date", 300);
+export async function listMarketingRequests() {
+  const [serviceRequests, membershipRequests] = await Promise.all([
+    fetchAll(Requests(), "-created_date", 300),
+    fetchAll(dataStore.entities.MembershipRequest, "-created_date", 300),
+  ]);
+  return [
+    ...serviceRequests.map((request) => ({ ...request, request_source: "service" })),
+    ...membershipRequests.map((request) => ({
+      ...request,
+      request_source: "membership",
+      request_category: "Premium Membership",
+      property_id: null,
+    })),
+  ].sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0));
+}
 export const getMarketingRequest = (id) => Requests().get(id);
 export const updateMarketingRequest = (id, data) => Requests().update(id, data);
 
