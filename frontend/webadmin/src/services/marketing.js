@@ -116,6 +116,7 @@ export async function getReport(id) {
     period_start: payload.period_start || null,
     period_end: payload.period_end || null,
     status: "generated",
+    created_date: new Date().toISOString(),
     activities: payload.activities || null,
     observations: payload.observations || null,
     prepared_by: payload.prepared_by || null,
