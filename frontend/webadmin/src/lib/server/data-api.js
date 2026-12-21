@@ -198,6 +198,7 @@ async function writeAudit(admin, action, module, recordId, details = {}) {
       admin_profile_id: admin.id,
       admin_id: admin.admin_id,
       admin_name: [admin.first_name, admin.surname].filter(Boolean).join(" "),
+      admin_email: admin.email,
       action,
       module,
       record_id: recordId ? String(recordId) : null,
@@ -214,6 +215,7 @@ async function createAdminAccount(body, admin) {
   if (!/^[A-Za-z0-9_-]{3,40}$/.test(adminId)) throw new Error("Admin ID must be 3–40 characters using letters, numbers, dashes or underscores.");
   if (!email || !password) throw new Error("Email and initial password are required.");
   if (password.length < 10) throw new Error("Use an initial password of at least 10 characters.");
+  if (!["executive","customer_service","operational","finance","marketing"].includes(body.role)) throw new Error("Select a valid administrator role.");
 
   const userResponse = await fetch(`${url}/auth/v1/admin/users`, {
     method: "POST",
@@ -273,7 +275,8 @@ export async function handleEntityRequest(request, entity) {
     const sortInput = params.get("sort") || "-created_date";
     const descending = sortInput.startsWith("-");
     const sortField = mapField(descending ? sortInput.slice(1) : sortInput);
-    const order = config.fields.includes(sortField) ? `${sortField}.${descending ? "desc" : "asc"}` : "created_at.desc";
+    const defaultSort = entity === "CampaignHistory" ? "changed_at" : "created_at";
+    const order = config.fields.includes(sortField) ? `${sortField}.${descending ? "desc" : "asc"}` : `${defaultSort}.desc`;
     const limit = Math.min(1000, Math.max(1, Number(params.get("limit")) || 500));
     const search = new URLSearchParams({ select: config.fields.join(","), order, limit: String(limit) });
     for (const [key, value] of pairs) search.append(key, value);
