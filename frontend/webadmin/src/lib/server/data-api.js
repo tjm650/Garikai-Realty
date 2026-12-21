@@ -22,7 +22,7 @@ const ENTITY_CONFIG = {
     writable: ["provider_id","package_id","status","package_period","currency_type","package_price","vat","discount","discount_reason","total_price","what_you_are_paying_for","starts_at","expires_at","payment_request_id"],
   },
   MembershipRequest: {
-    table: "provider_membership_requests", module: "Marketing",
+    table: "provider_membership_requests", module: "Membership",
     fields: ["id","provider_id","package_id","request_type","details","status","created_at","updated_at"],
     writable: ["provider_id","package_id","request_type","details","status"],
   },
