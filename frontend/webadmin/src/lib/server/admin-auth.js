@@ -19,7 +19,14 @@ export function readAuthCookies(request) {
     cookieHeader.split(";").map((part) => {
       const index = part.indexOf("=");
       if (index < 0) return [part.trim(), ""];
-      return [part.slice(0, index).trim(), decodeURIComponent(part.slice(index + 1).trim())];
+      const rawValue = part.slice(index + 1).trim();
+      let value = rawValue;
+      try {
+        value = decodeURIComponent(rawValue);
+      } catch {
+        value = "";
+      }
+      return [part.slice(0, index).trim(), value];
     }),
   );
   return {
