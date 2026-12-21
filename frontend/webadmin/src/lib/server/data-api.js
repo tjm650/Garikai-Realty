@@ -335,6 +335,8 @@ export async function handleEntityRequest(request, entity) {
 
         const nextEmail = typeof update.email === "string" ? update.email.trim().toLowerCase() : existing.email;
         if (nextEmail && nextEmail !== existing.email) {
+          const duplicates = await supabaseRequest(`admin_profiles?email=eq.${encodeURIComponent(nextEmail)}&id=neq.${encodeURIComponent(id)}&select=id`);
+          if (duplicates?.length) throw new Error("That email address is already assigned to another administrator.");
           const authResponse = await fetch(`${getSupabaseConfig().url}/auth/v1/admin/users/${existing.auth_user_id}`, {
             method: "PUT",
             headers: {
