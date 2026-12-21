@@ -248,7 +248,7 @@ async function createAdminAccount(body, admin) {
         phone_number: body.phone_number || null,
         role: body.role,
         is_active: body.is_active !== false,
-        created_by: admin.id,
+        created_by: admin.auth_user_id,
       }),
     });
   } catch (error) {
