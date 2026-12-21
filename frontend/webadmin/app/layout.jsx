@@ -1,4 +1,5 @@
 import "@/index.css";
+import Footer from "@/components/layout/Footer";
 
 export const metadata = {
   title: "Garikai Realty - Admin Console",
@@ -8,7 +9,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }
