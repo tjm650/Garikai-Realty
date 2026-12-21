@@ -58,8 +58,8 @@ export const createPerformance = (data) => Performance().create(data);
    They are intentionally not persisted in a separate report table. */
 const encodeReportId = (payload) =>
   btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
-    .replace(/\\+/g, "-")
-    .replace(/\\//g, "_")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
     .replace(/=+$/g, "");
 
 const decodeReportId = (id) => {
