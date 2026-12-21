@@ -1,6 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ChevronRight, Menu } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronRight, LogOut, Menu } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -9,12 +12,26 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
 import { resolveNavLocation } from "@/lib/navigation";
 
-export default function Topbar({ onOpenMobileNav, role, adminName }) {
+export default function Topbar({ onOpenMobileNav, role, adminName, onSignOut }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   const location = resolveNavLocation(pathname);
   const title = location?.label || "Garikai Realty Admin";
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await onSignOut?.();
+    } finally {
+      router.replace("/signin");
+      router.refresh();
+    }
+  };
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur md:px-6 lg:px-8 print-hidden">
@@ -63,9 +80,10 @@ export default function Topbar({ onOpenMobileNav, role, adminName }) {
             {role ? role.replace(/_/g, " ") : "Admin team"}
           </p>
         </div>
-        <span className="rounded-md border border-border px-3 py-1.5 text-[12px] font-medium text-muted-foreground">
-          Local preview
-        </span>
+        <Button type="button" variant="outline" size="sm" onClick={handleSignOut} disabled={signingOut}>
+          <LogOut className="mr-2 h-4 w-4" />
+          {signingOut ? "Signing out..." : "Sign out"}
+        </Button>
       </div>
     </header>
   );
