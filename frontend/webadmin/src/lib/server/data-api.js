@@ -271,7 +271,17 @@ export async function handleEntityRequest(request, entity) {
   if (method === "GET") {
     const params = new URL(request.url).searchParams;
     const query = params.get("filter") ? JSON.parse(params.get("filter")) : {};
-    const pairs = filterAllowed(config, query);
+    const effectiveQuery = { ...query };
+    let providerBookingIds = null;
+    if (entity === "Transaction" && effectiveQuery.provider_id) {
+      const bookings = await supabaseRequest(`bookings?select=id&provider_id=eq.${encodeURIComponent(effectiveQuery.provider_id)}&limit=1000`);
+      providerBookingIds = (bookings || []).map((booking) => booking.id);
+      delete effectiveQuery.provider_id;
+      if (!providerBookingIds.length) {
+        return Response.json([], { headers: { "Cache-Control": "no-store" } });
+      }
+    }
+    const pairs = filterAllowed(config, effectiveQuery);
     const sortInput = params.get("sort") || "-created_date";
     const descending = sortInput.startsWith("-");
     const sortField = mapField(descending ? sortInput.slice(1) : sortInput);
@@ -280,6 +290,7 @@ export async function handleEntityRequest(request, entity) {
     const limit = Math.min(1000, Math.max(1, Number(params.get("limit")) || 500));
     const search = new URLSearchParams({ select: config.fields.join(","), order, limit: String(limit) });
     for (const [key, value] of pairs) search.append(key, value);
+    if (providerBookingIds) search.append("booking_id", `in.(${providerBookingIds.join(",")})`);
     const rows = await supabaseRequest(`${config.table}?${search}`);
     return Response.json((rows || []).map((row) => normalize(entity, row)), { headers: { "Cache-Control": "no-store" } });
   }
