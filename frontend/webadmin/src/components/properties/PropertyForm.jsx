@@ -58,7 +58,7 @@ function Field({ label, children, hint, className }) {
 }
 
 export default function PropertyForm({ initial, providers = [], onSubmit, submitting, submitLabel = "Save property" }) {
-  const [values, setValues] = useState({ ...EMPTY, ...(initial || {}) });
+  const [values, setValues] = useState({ ...EMPTY, ...(initial || {}), city: initial?.city || "Bulawayo" });
   const [error, setError] = useState("");
 
   const set = (key, value) => setValues((prev) => ({ ...prev, [key]: value }));
@@ -68,6 +68,7 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
     setError("");
     if (!values.name.trim()) return setError("Property name is required.");
     if (!values.provider_id) return setError("Select the provider that owns this property.");
+    if (values.city !== "Bulawayo") return setError("Properties can only be registered in Bulawayo at this stage.");
     if (values.location && !/^https?:\/\//i.test(values.location)) {
       return setError("The Google Maps location link must start with http:// or https://");
     }
