@@ -8,29 +8,18 @@ const Performance = () => dataStore.entities.PropertyPerformance;
 const Reports = () => dataStore.entities.PerformanceReport;
 
 /* Marketing Requests ------------------------------------------------------ */
-export async function listMarketingRequests() {
-  const [serviceRequests, membershipRequests] = await Promise.all([
-    fetchAll(Requests(), "-created_date", 300),
-    fetchAll(dataStore.entities.MembershipRequest, "-created_date", 300),
-  ]);
-  return [
-    ...serviceRequests.map((request) => ({ ...request, request_source: "service" })),
-    ...membershipRequests.map((request) => ({
-      ...request,
-      request_source: "membership",
-      request_category: "Premium Membership",
-      property_id: null,
-    })),
-  ].sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0));
+export const listMarketingRequests = () => fetchAll(Requests(), "-created_date", 300);
+export const listPremiumMembershipRequests = () =>
+  fetchAll(dataStore.entities.MembershipRequest, "-created_date", 300);
+
+export async function getMarketingRequest(id) {
+  const membership = await dataStore.entities.MembershipRequest.get(id);
+  if (membership) return { ...membership, request_source: "membership" };
+  const service = await Requests().get(id);
+  return service ? { ...service, request_source: "service" } : null;
 }
-export const getMarketingRequest = (id) => Requests().get(id);
-export const updateMarketingRequest = (id, data) => {
-  const source = data.request_source;
-  const clean = { ...data };
-  delete clean.request_source;
-  delete clean.request_category;
-  return (source === "membership" ? dataStore.entities.MembershipRequest : Requests()).update(id, clean);
-};
+export const updateMarketingRequest = (id, data, source = "service") =>
+  (source === "membership" ? dataStore.entities.MembershipRequest : Requests()).update(id, data);
 
 /* Premium Marketing Membership Packages ----------------------------------- */
 export const listMarketingPackages = () => fetchAll(MarketingPackages(), "-created_date", 200);
