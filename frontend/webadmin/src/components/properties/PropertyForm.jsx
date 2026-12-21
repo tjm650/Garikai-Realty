@@ -33,7 +33,6 @@ const EMPTY = {
   campus_name: "NUST",
   gender_preference: "any",
   amenities: "",
-  images: "",
   location: "",
   is_available: true,
 };
@@ -93,7 +92,6 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
       distance_from_campus: num(values.distance_from_campus),
       campus_name: values.campus_name || null,
       amenities: toList(values.amenities),
-      images: toList(values.images),
       location: values.location || null,
     });
   };
@@ -128,7 +126,7 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
           <Field label="Property number">
             <Input value={values.property_no || ""} onChange={(e) => set("property_no", e.target.value)} placeholder="GR-P-0001" />
           </Field>
-          <Field label="Property type">
+          <Field label="Property classification">
             <Select value={values.property_type || "none"} onValueChange={(v) => set("property_type", v === "none" ? "" : v)}>
               <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
               <SelectContent>
@@ -262,12 +260,6 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
             value={Array.isArray(values.amenities) ? values.amenities.join(", ") : values.amenities || ""}
             onChange={(e) => set("amenities", e.target.value)}
             placeholder="Wi-Fi, Water tank, Borehole, Security"
-          />
-        </Field>
-        <Field label="Property image links" hint="One image URL per entry, separated by commas.">
-          <Input
-            value={Array.isArray(values.images) ? values.images.join(", ") : values.images || ""}
-            onChange={(e) => set("images", e.target.value)}
           />
         </Field>
         <label className="flex items-center gap-2 text-[13px]">
