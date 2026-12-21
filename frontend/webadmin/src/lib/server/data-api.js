@@ -308,6 +308,29 @@ export async function handleEntityRequest(request, entity) {
       if (method === "PATCH") {
         const body = await request.json();
         const update = mapInput(entity, body, config, admin);
+        const existingRows = await supabaseRequest(`admin_profiles?id=eq.${encodeURIComponent(id)}&select=id,auth_user_id,email`);
+        const existing = existingRows?.[0];
+        if (!existing) return Response.json({ error: "Administrator not found." }, { status: 404 });
+
+        const nextEmail = typeof update.email === "string" ? update.email.trim().toLowerCase() : existing.email;
+        if (nextEmail && nextEmail !== existing.email) {
+          const authResponse = await fetch(`${getSupabaseConfig().url}/auth/v1/admin/users/${existing.auth_user_id}`, {
+            method: "PUT",
+            headers: {
+              apikey: getSupabaseConfig().serviceKey,
+              Authorization: `Bearer ${getSupabaseConfig().serviceKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email: nextEmail, email_confirm: true }),
+            cache: "no-store",
+          });
+          if (!authResponse.ok) {
+            const authError = await authResponse.json().catch(() => ({}));
+            throw new Error(authError.msg || authError.message || "Supabase Auth could not update the administrator email.");
+          }
+          update.email = nextEmail;
+        }
+
         const rows = await supabaseRequest(`admin_profiles?id=eq.${encodeURIComponent(id)}&select=${config.fields.join(",")}`, {
           method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(update),
         });
