@@ -1,130 +1,75 @@
-const STORAGE_KEY = "garikai-realty-admin-preview-v1";
-
 const ENTITY_NAMES = [
   "AdminAccount",
   "AuditLog",
   "CampaignHistory",
-  "EmailLog",
   "MarketingCampaign",
   "MarketingPackage",
   "MarketingRequest",
   "MembershipPackage",
   "MembershipRecord",
+  "MembershipRequest",
   "Partnership",
   "PartnershipParticipant",
-  "PerformanceReport",
   "Property",
   "PropertyPerformance",
   "Provider",
   "Transaction",
 ];
 
-function readStore() {
-  const serialized = window.localStorage.getItem(STORAGE_KEY);
-  if (!serialized) return {};
-
-  const store = JSON.parse(serialized);
-  if (!store || typeof store !== "object" || Array.isArray(store)) {
-    throw new Error("Local preview data has an invalid format.");
+async function request(entityName, { method = "GET", query = {}, body } = {}) {
+  const params = new URLSearchParams();
+  if (query.sort) params.set("sort", query.sort);
+  if (query.limit) params.set("limit", String(query.limit));
+  if (query.filter && Object.keys(query.filter).length) params.set("filter", JSON.stringify(query.filter));
+  if (query.id) params.set("id", query.id);
+  const suffix = params.size ? `?${params}` : "";
+  const response = await fetch(`/api/data/${encodeURIComponent(entityName)}${suffix}`, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(payload?.error || `Unable to access ${entityName} data.`);
   }
-  return store;
-}
-
-function readRecords(entityName) {
-  const records = readStore()[entityName] || [];
-  if (!Array.isArray(records)) {
-    throw new Error(`Local preview data for ${entityName} is invalid.`);
-  }
-  return records;
-}
-
-function writeRecords(entityName, records) {
-  const store = readStore();
-  store[entityName] = records;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-}
-
-function sortAndLimit(records, { sort = "-created_date", limit = 500 } = {}) {
-  const descending = sort.startsWith("-");
-  const field = descending ? sort.slice(1) : sort;
-  return [...records]
-    .sort((left, right) => {
-      const a = left[field] ?? "";
-      const b = right[field] ?? "";
-      const comparison =
-        typeof a === "number" && typeof b === "number"
-          ? a - b
-          : String(a).localeCompare(String(b), undefined, {
-              numeric: true,
-              sensitivity: "base",
-            });
-      return descending ? -comparison : comparison;
-    })
-    .slice(0, limit);
+  return payload;
 }
 
 function createEntity(entityName) {
   return {
-    async list(options) {
-      return sortAndLimit(readRecords(entityName), options);
+    async list(options = {}) {
+      return request(entityName, {
+        query: { sort: options.sort || "-created_date", limit: options.limit || 500 },
+      });
     },
-    async filter(query = {}, options) {
-      const filtered = readRecords(entityName).filter((record) =>
-        Object.entries(query).every(([key, value]) => record[key] === value),
-      );
-      return sortAndLimit(filtered, options);
+    async filter(query = {}, options = {}) {
+      return request(entityName, {
+        query: { filter: query, sort: options.sort || "-created_date", limit: options.limit || 500 },
+      });
     },
     async count(query = {}) {
-      return readRecords(entityName).filter((record) =>
-        Object.entries(query).every(([key, value]) => record[key] === value),
-      ).length;
+      const rows = await request(entityName, { query: { filter: query, limit: 1000 } });
+      return Array.isArray(rows) ? rows.length : 0;
     },
     async get(id) {
-      return readRecords(entityName).find((record) => record.id === id) || null;
+      const rows = await request(entityName, { query: { filter: { id }, limit: 1 } });
+      return rows?.[0] || null;
     },
     async create(data) {
-      const now = new Date().toISOString();
-      const record = {
-        ...data,
-        id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
-        created_date: now,
-        updated_date: now,
-      };
-      writeRecords(entityName, [...readRecords(entityName), record]);
-      return record;
+      return request(entityName, { method: "POST", body: data });
     },
     async update(id, data) {
-      const records = readRecords(entityName);
-      const index = records.findIndex((record) => record.id === id);
-      if (index < 0) {
-        throw new Error(`${entityName} record ${id} was not found.`);
-      }
-
-      const updated = {
-        ...records[index],
-        ...data,
-        id,
-        updated_date: new Date().toISOString(),
-      };
-      records[index] = updated;
-      writeRecords(entityName, records);
-      return updated;
+      return request(entityName, { method: "PATCH", query: { id }, body: data });
     },
     async delete(id) {
-      const records = readRecords(entityName);
-      const filtered = records.filter((record) => record.id !== id);
-      if (filtered.length === records.length) {
-        throw new Error(`${entityName} record ${id} was not found.`);
-      }
-      writeRecords(entityName, filtered);
+      return request(entityName, { method: "DELETE", query: { id } });
     },
   };
 }
 
 export const dataStore = {
-  entities: Object.fromEntries(
-    ENTITY_NAMES.map((entityName) => [entityName, createEntity(entityName)]),
-  ),
+  entities: Object.fromEntries(ENTITY_NAMES.map((entityName) => [entityName, createEntity(entityName)])),
 };
 
 export async function fetchAll(entity, sort = "-created_date", limit = 500) {
