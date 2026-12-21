@@ -21,7 +21,6 @@ export default function DashboardPage() {
   const { data, isLoading, isError, refetch, isFetching } = useAsyncData({
     queryKey: ["dashboard", session.role],
     queryFn: () => getDashboardData({ includePartnerships: ["executive", "customer_service", "operational"].includes(session.role) }),
-    enabled: !session.loading && Boolean(session.admin),
   });
 
   const kpis = data?.kpis;
