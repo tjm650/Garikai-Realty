@@ -138,6 +138,8 @@ function normalize(entity, row) {
   if (value.created_at) value.created_date = value.created_at;
   if (value.updated_at) value.updated_date = value.updated_at;
   if (entity === "Property" && value.verified_by_admin_id) value.verified_by = value.verified_by_admin_id;
+  if (entity === "MarketingCampaign") value.request_id = value.source_request_id || null;
+  if (entity === "CampaignHistory") value.changed_by = value.changed_by_admin_id || null;
   if (entity === "PartnershipParticipant") {
     value.student_name = value.full_name;
     value.student_email = value.email;
