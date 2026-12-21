@@ -108,8 +108,6 @@ export default function ProviderDetails({
                 <h3 className="font-heading text-sm font-semibold">Verification</h3>
                 <StatusBadge value={provider.verified ? "verified" : "unverified"} />
               </div>
-              <dl className="mt-3 grid grid-cols-2 gap-3">
-              </dl>
               <Button className="mt-4 w-full" size="sm" variant={provider.verified ? "outline" : "default"} onClick={onVerify} disabled={verifying}>
                 {provider.verified ? <ShieldOff className="mr-2 h-4 w-4" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
                 {provider.verified ? "Remove verification" : "Verify provider"}
