@@ -137,6 +137,7 @@ function normalize(entity, row) {
   const value = { ...row };
   if (value.created_at) value.created_date = value.created_at;
   if (value.updated_at) value.updated_date = value.updated_at;
+  if (entity === "Property" && value.verified_by_admin_id) value.verified_by = value.verified_by_admin_id;
   if (entity === "PartnershipParticipant") {
     value.student_name = value.full_name;
     value.student_email = value.email;
