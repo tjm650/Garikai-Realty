@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 /**
- * Administration navigation is visible only to users with the `admin` profile role.
+ * Administration navigation is visible only to the `executive` profile role.
  */
 export const NAV_GROUPS = [
   {
@@ -72,6 +72,7 @@ export const NAV_GROUPS = [
   },
   {
     key: "partnerships",
+    allowedRoles: ["executive", "customer_service", "operational"],
     label: "Business Partnerships",
     icon: Handshake,
     to: "/partnerships",
@@ -86,7 +87,7 @@ export const NAV_GROUPS = [
     label: "Administration",
     icon: ShieldCheck,
     to: "/administration/accounts",
-    adminOnly: true,
+    allowedRoles: ["executive"],
     items: [
       { label: "Admin Accounts", to: "/administration/accounts" },
       { label: "Admin Activity / Audit Records", to: "/administration/activity" },
@@ -96,7 +97,7 @@ export const NAV_GROUPS = [
 
 /** Visible navigation for the signed-in administrator's role. */
 export function navGroupsForRole(role) {
-  return NAV_GROUPS.filter((group) => !group.adminOnly || role === "admin");
+  return NAV_GROUPS.filter((group) => !group.allowedRoles || group.allowedRoles.includes(role));
 }
 
 /** Longest matching navigation entry, used by the top bar for title and breadcrumbs. */
