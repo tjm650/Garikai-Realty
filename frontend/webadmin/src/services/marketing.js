@@ -24,7 +24,13 @@ export async function listMarketingRequests() {
   ].sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0));
 }
 export const getMarketingRequest = (id) => Requests().get(id);
-export const updateMarketingRequest = (id, data) => Requests().update(id, data);
+export const updateMarketingRequest = (id, data) => {
+  const source = data.request_source;
+  const clean = { ...data };
+  delete clean.request_source;
+  delete clean.request_category;
+  return (source === "membership" ? dataStore.entities.MembershipRequest : Requests()).update(id, clean);
+};
 
 /* Premium Marketing Membership Packages ----------------------------------- */
 export const listMarketingPackages = () => fetchAll(MarketingPackages(), "-created_date", 200);
