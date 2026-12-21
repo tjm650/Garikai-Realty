@@ -6,7 +6,7 @@ import PageHeader from "@/components/ui-extras/PageHeader";
 import DataTable from "@/components/ui-extras/DataTable";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { listMarketingRequests, listPremiumMembershipRequests, listMarketingPackages } from "@/services/marketing";
+import { listMarketingRequests, listPremiumMembershipRequests } from "@/services/marketing";
 import { listMembershipPackages } from "@/services/memberships";
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { listProperties } from "@/services/properties";
@@ -18,12 +18,10 @@ export default function RequestsPage() {
   const providersQuery = useAsyncData({ queryKey: ["providers"], queryFn: listProviders });
   const propertiesQuery = useAsyncData({ queryKey: ["properties"], queryFn: listProperties });
   const membershipPackagesQuery = useAsyncData({ queryKey: ["membership-packages"], queryFn: listMembershipPackages });
-  const marketingPackagesQuery = useAsyncData({ queryKey: ["marketing-packages"], queryFn: listMarketingPackages });
 
   const providers = providersQuery.data || [];
   const properties = propertiesQuery.data || [];
   const membershipPackages = membershipPackagesQuery.data || [];
-  const marketingPackages = marketingPackagesQuery.data || [];
 
   const providerName = (id) => {
     const provider = providers.find((p) => p.id === id);
@@ -31,7 +29,6 @@ export default function RequestsPage() {
   };
   const propertyName = (id) => properties.find((p) => p.id === id)?.name || "—";
   const membershipPackageName = (id) => membershipPackages.find((p) => p.id === id)?.package_name || "—";
-  const marketingPackageName = (id) => marketingPackages.find((p) => p.id === id)?.package_name || "—";
 
   const membershipColumns = [
     {
