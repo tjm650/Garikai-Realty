@@ -33,7 +33,6 @@ export default function PerformanceReportPreview({ report, provider, property, c
           <p className="text-[13px] font-semibold">{provider?.business_name || [provider?.first_name, provider?.surname].filter(Boolean).join(" ") || "Provider"}</p>
           <p className="text-[12px] text-[#1F2937]/80">{provider?.email || "No email recorded"}</p>
           <p className="text-[12px] text-[#1F2937]/80">{provider?.phone_number || ""}</p>
-          {provider?.business_address && <p className="text-[12px] text-[#1F2937]/80">{provider.business_address}</p>}
         </div>
         <div>
           <h2 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#1F4788]">Marketed property</h2>
