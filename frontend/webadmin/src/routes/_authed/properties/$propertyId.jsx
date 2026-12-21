@@ -15,7 +15,6 @@ import ConfirmDialog from "@/components/ui-extras/ConfirmDialog";
 import PropertyForm from "@/components/properties/PropertyForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Image } from "@/components/ui/image";
 import { getProperty, updateProperty, setPropertyVerification } from "@/services/properties";
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { listMarketingRequests, listCampaigns } from "@/services/marketing";
@@ -113,7 +112,6 @@ export default function PropertyDetailPage() {
     );
   }
 
-  const images = Array.isArray(property.images) ? property.images.filter(Boolean) : [];
   const amenities = Array.isArray(property.amenities) ? property.amenities.filter(Boolean) : [];
 
   return (
@@ -145,7 +143,7 @@ export default function PropertyDetailPage() {
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-4 font-heading text-sm font-semibold">Property information</h3>
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <DetailRow label="Property type">{property.property_type}</DetailRow>
+              <DetailRow label="Property classification">{property.property_type}</DetailRow>
               <DetailRow label="Provider">
                 {provider ? (
                   <Link href={`/providers/${provider.id}`} className="text-primary hover:underline">
@@ -179,21 +177,6 @@ export default function PropertyDetailPage() {
                     </span>
                   ))}
                 </div>
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-5">
-            <h3 className="mb-3 font-heading text-sm font-semibold">Property images</h3>
-            {images.length === 0 ? (
-              <p className="text-[13px] text-muted-foreground">No property images have been recorded.</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {images.map((url) => (
-                  <div key={url} className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border">
-                    <Image src={url} alt={`${property.name} image`} className="h-full w-full object-cover" fittingType="fill" />
-                  </div>
-                ))}
               </div>
             )}
           </div>
