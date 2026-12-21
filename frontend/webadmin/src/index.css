@@ -1,0 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Garikai Realty official palette */
+    --brand-navy: 217 63% 33%;        /* #1F4788 */
+    --brand-blue-soft: 217 43% 62%;   /* #7494C8 */
+    --brand-orange: 18 88% 40%;       /* #C2410C */
+    --brand-green: 142 70% 49%;       /* #25D366 */
+    --brand-cyan: 184 63% 95%;        /* #E9F9FA */
+    --brand-mint: 142 88% 84%;        /* #B1FACC */
+    --brand-ink: 0 0% 9%;             /* #171717 */
+    --brand-slate: 215 28% 17%;       /* #1F2937 */
+    --brand-warm: 40 48% 94%;         /* #F7F2E8 */
+
+    --background: 40 48% 94%;
+    --foreground: 0 0% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 217 63% 33%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 184 63% 95%;
+    --secondary-foreground: 217 63% 33%;
+    --muted: 40 30% 90%;
+    --muted-foreground: 215 15% 42%;
+    --accent: 40 38% 91%;
+    --accent-foreground: 215 28% 17%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 62% 30%;
+    --success-foreground: 0 0% 100%;
+    --warning: 26 88% 38%;
+    --warning-foreground: 0 0% 100%;
+    --border: 40 18% 85%;
+    --input: 40 16% 82%;
+    --ring: 217 63% 33%;
+    --radius: 0.6rem;
+
+    --chart-1: 217 63% 33%;
+    --chart-2: 217 43% 62%;
+    --chart-3: 18 88% 40%;
+    --chart-4: 152 62% 34%;
+    --chart-5: 40 45% 70%;
+
+    --font-heading: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 215 28% 17%;
+    --sidebar-primary: 217 63% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 48% 94%;
+    --sidebar-accent-foreground: 217 63% 33%;
+    --sidebar-border: 40 18% 87%;
+    --sidebar-ring: 217 63% 33%;
+  }
+
+  .dark {
+    --background: 215 28% 11%;
+    --foreground: 40 30% 96%;
+    --card: 215 25% 15%;
+    --card-foreground: 40 30% 96%;
+    --popover: 215 25% 15%;
+    --popover-foreground: 40 30% 96%;
+    --primary: 217 55% 58%;
+    --primary-foreground: 215 28% 11%;
+    --secondary: 215 22% 22%;
+    --secondary-foreground: 40 30% 96%;
+    --muted: 215 22% 20%;
+    --muted-foreground: 215 15% 68%;
+    --accent: 215 22% 22%;
+    --accent-foreground: 40 30% 96%;
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 45% 48%;
+    --warning: 30 80% 55%;
+    --border: 215 20% 26%;
+    --input: 215 20% 26%;
+    --ring: 217 55% 58%;
+    --sidebar-background: 215 28% 13%;
+    --sidebar-foreground: 40 25% 92%;
+    --sidebar-primary: 217 55% 58%;
+    --sidebar-primary-foreground: 215 28% 11%;
+    --sidebar-accent: 215 22% 20%;
+    --sidebar-accent-foreground: 40 30% 96%;
+    --sidebar-border: 215 20% 24%;
+    --sidebar-ring: 217 55% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading;
+  }
+}
+
+@layer utilities {
+  .table-scroll {
+    @apply w-full overflow-x-auto;
+  }
+}
+
+@media print {
+  .print-hidden {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

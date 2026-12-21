@@ -1,0 +1,24 @@
+# env
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+node_modules
+.pnpm-store
+*.local
+
+.next
+out
+dist
+.tanstack
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
