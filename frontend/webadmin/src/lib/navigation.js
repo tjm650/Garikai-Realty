@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 /**
- * Administration navigation is visible only to the `executive` profile role.
+ * Administration navigation is visible only to `executive` and `super_administrator` profile roles.
  */
 export const NAV_GROUPS = [
   {
@@ -87,7 +87,7 @@ export const NAV_GROUPS = [
     label: "Administration",
     icon: ShieldCheck,
     to: "/administration/accounts",
-    allowedRoles: ["executive"],
+    allowedRoles: ["executive", "super_administrator"],
     items: [
       { label: "Admin Accounts", to: "/administration/accounts" },
       { label: "Admin Activity / Audit Records", to: "/administration/activity" },
