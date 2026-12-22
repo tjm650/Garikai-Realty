@@ -287,7 +287,7 @@ export async function handleEntityRequest(request, entity) {
   }
 
   const premiumPackageManager = entity === "MembershipPackage" && admin.role === "marketing";
-  if (method !== "GET" && !WRITE_ROLES[config.module]?.includes(admin.role) && !premiumPackageManager) {
+  if (method !== "GET" && admin.role !== "super_administrator" && !WRITE_ROLES[config.module]?.includes(admin.role) && !premiumPackageManager) {
     return Response.json({ error: "You do not have permission to change this resource." }, { status: 403 });
   }
   if (method === "GET") {
@@ -330,9 +330,19 @@ export async function handleEntityRequest(request, entity) {
       if (method === "PATCH") {
         const body = await request.json();
         const update = mapInput(entity, body, config, admin);
-        const existingRows = await supabaseRequest(`admin_profiles?id=eq.${encodeURIComponent(id)}&select=id,auth_user_id,email`);
+        const existingRows = await supabaseRequest(`admin_profiles?id=eq.${encodeURIComponent(id)}&select=id,auth_user_id,email,role`);
         const existing = existingRows?.[0];
         if (!existing) return Response.json({ error: "Administrator not found." }, { status: 404 });
+        if (existing.role === "executive" && admin.role === "executive" && existing.auth_user_id !== admin.auth_user_id) {
+          return Response.json({ error: "Executive Admins cannot edit another Executive Admin account. A Super Administrator must make this change." }, { status: 403 });
+        }
+        if (existing.role === "super_administrator") {
+          // The Super Administrator role is provisioned directly in Supabase and cannot be changed in the website.
+          delete update.role;
+        }
+        if (update.role === "super_administrator") {
+          return Response.json({ error: "The Super Administrator role can only be assigned directly in Supabase." }, { status: 403 });
+        }
 
         const nextEmail = typeof update.email === "string" ? update.email.trim().toLowerCase() : existing.email;
         if (nextEmail && nextEmail !== existing.email) {
