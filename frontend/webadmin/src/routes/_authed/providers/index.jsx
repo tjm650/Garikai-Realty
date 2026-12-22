@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useAsyncData } from "@/hooks/use-async-data";
-import { Plus } from "lucide-react";
+import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
+import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import DataTable from "@/components/ui-extras/DataTable";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { listProviders, providerDisplayName } from "@/services/providers";
+import { listProviders, providerDisplayName, deleteProvider } from "@/services/providers";
 import { listProperties } from "@/services/properties";
 import { formatDate } from "@/lib/format";
 
@@ -17,6 +18,19 @@ import { formatDate } from "@/lib/format";
 export default function ProvidersPage() {
   const [verification, setVerification] = useState("all");
   const [status, setStatus] = useState("all");
+  const [deletingId, setDeletingId] = useState(null);
+  const queryClient = useDataInvalidator();
+
+  const removeProvider = async (provider) => {
+    if (!window.confirm(`Delete provider "${providerDisplayName(provider)}"? Linked properties and provider records may also be removed where database relationships allow it.`)) return;
+    setDeletingId(provider.id);
+    try {
+      await deleteProvider(provider.id);
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["providers"] }), queryClient.invalidateQueries({ queryKey: ["properties"] })]);
+      toast.success("Provider deleted.");
+    } catch (error) { toast.error(error?.message || "The provider could not be deleted."); }
+    finally { setDeletingId(null); }
+  };
 
   const providersQuery = useAsyncData({ queryKey: ["providers"], queryFn: listProviders });
   const propertiesQuery = useAsyncData({ queryKey: ["properties"], queryFn: listProperties });
@@ -85,11 +99,10 @@ export default function ProvidersPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        <Button asChild variant="outline" size="sm" className="h-7">
-          <Link href={`/providers/${row.id}`}>
-            View
-          </Link>
-        </Button>
+        <div className="flex items-center justify-end gap-2">
+          <Button asChild variant="outline" size="sm" className="h-7"><Link href={`/providers/${row.id}`}>View</Link></Button>
+          <Button size="sm" variant="destructive" className="h-7" disabled={deletingId === row.id} onClick={() => removeProvider(row)} aria-label={`Delete ${providerDisplayName(row)}`}><Trash2 className="h-3.5 w-3.5" /></Button>
+        </div>
       ),
     },
   ];
