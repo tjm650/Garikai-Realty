@@ -25,6 +25,10 @@ const EMPTY = {
   bathrooms: "",
   total_rooms: "",
   available_rooms: "",
+  available_1h_rooms: 0,
+  available_2h_rooms: 0,
+  available_3h_rooms: 0,
+  available_4h_rooms: 0,
   price: "",
   currency: "USD",
   price_per_semester: "",
@@ -89,6 +93,10 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
       bathrooms: num(values.bathrooms),
       total_rooms: num(values.total_rooms),
       available_rooms: num(values.available_rooms),
+      available_1h_rooms: num(values.available_1h_rooms),
+      available_2h_rooms: num(values.available_2h_rooms),
+      available_3h_rooms: num(values.available_3h_rooms),
+      available_4h_rooms: num(values.available_4h_rooms),
       price: num(values.price),
       price_per_semester: num(values.price_per_semester),
       price_per_month: num(values.price_per_month),
@@ -255,6 +263,18 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
           </Field>
           <Field label="Available rooms">
             <Input type="number" min="0" value={values.available_rooms ?? ""} onChange={(e) => set("available_rooms", e.target.value)} />
+          </Field>
+          <Field label="1H/R available">
+            <Input type="number" min="0" step="1" value={values.available_1h_rooms ?? 0} onChange={(e) => set("available_1h_rooms", e.target.value)} />
+          </Field>
+          <Field label="2H/R available">
+            <Input type="number" min="0" step="1" value={values.available_2h_rooms ?? 0} onChange={(e) => set("available_2h_rooms", e.target.value)} />
+          </Field>
+          <Field label="3H/R available">
+            <Input type="number" min="0" step="1" value={values.available_3h_rooms ?? 0} onChange={(e) => set("available_3h_rooms", e.target.value)} />
+          </Field>
+          <Field label="4H/R available">
+            <Input type="number" min="0" step="1" value={values.available_4h_rooms ?? 0} onChange={(e) => set("available_4h_rooms", e.target.value)} />
           </Field>
           <Field label="Campus">
             <Input value={values.campus_name || ""} onChange={(e) => set("campus_name", e.target.value)} />
