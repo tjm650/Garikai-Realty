@@ -391,6 +391,17 @@ export async function handleEntityRequest(request, entity) {
     }
 
     if (method === "DELETE") {
+      if (entity === "MembershipPackage") {
+        const [memberships, requests] = await Promise.all([
+          supabaseRequest(`provider_memberships?package_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+          supabaseRequest(`provider_membership_requests?package_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+        ]);
+        if (memberships?.length || requests?.length) {
+          return Response.json({
+            error: "This package is already referenced by membership records or requests and cannot be deleted. Deactivate it instead.",
+          }, { status: 409 });
+        }
+      }
       const rows = await supabaseRequest(`${config.table}?id=eq.${encodeURIComponent(id)}&select=id`, {
         method: "DELETE", headers: { Prefer: "return=representation" },
       });
