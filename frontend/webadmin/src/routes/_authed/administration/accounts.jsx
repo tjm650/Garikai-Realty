@@ -93,7 +93,9 @@ export default function AdminAccountsPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+        {!(session.role === "executive" && row.role === "executive" && row.id !== session.id) ? (
+          <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+        ) : <span className="text-xs text-muted-foreground">Restricted</span>}
       ),
     },
   ];
@@ -102,7 +104,7 @@ export default function AdminAccountsPage() {
     <>
       <PageHeader
         title="Admin Accounts"
-        description="Administrative accounts for the Garikai Realty Admin team. Only the Executive Admin can manage administrator accounts."
+        description="Administrative accounts for the Garikai Realty Admin team. Executive Admins can manage accounts except other Executive Admins. Super Administrators can manage all accounts."
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="mr-2 h-4 w-4" /> Add Administrator
