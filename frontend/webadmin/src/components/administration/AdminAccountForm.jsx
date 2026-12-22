@@ -29,7 +29,7 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
     }
     if (!values.first_name.trim() || !values.surname.trim()) return setError("First name and surname are required.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) return setError("Enter a valid email address.");
-    if (!ADMIN_ROLES.includes(values.role)) return setError("Select one of the five administrator roles.");
+    if (!ADMIN_ROLES.includes(values.role) && !(initial?.role === "super_administrator" && values.role === "super_administrator")) return setError("Select one of the five administrator roles.");
     if (!initial && values.password.length < 10) return setError("Set an initial password of at least 10 characters.");
     await onSubmit({
       ...values,
@@ -48,9 +48,10 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
           <Input value={values.admin_id} onChange={(e) => set("admin_id", e.target.value)} required />
         </Field>
         <Field label="Role" required>
-          <Select value={values.role} onValueChange={(v) => set("role", v)}>
+          <Select value={values.role} onValueChange={(v) => set("role", v)} disabled={initial?.role === "super_administrator"}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
+              {initial?.role === "super_administrator" && <SelectItem value="super_administrator" disabled>Super Administrator (Supabase-managed)</SelectItem>}
               {ADMIN_ROLES.map((role) => (
                 <SelectItem key={role} value={role}>{ROLE_LABELS[role]}</SelectItem>
               ))}
@@ -83,7 +84,7 @@ export default function AdminAccountForm({ initial, onSubmit, submitting }) {
         Administrator account is active
       </label>
       <p className="rounded-md bg-brand-cyan/60 px-3 py-2 text-[12px] text-brand-navy">
-        The Executive Admin can create administrator accounts and assign one of the five approved roles.
+        Executive Admins cannot edit other Executive Admin accounts. Super Administrators are provisioned directly in Supabase and can manage all administrator accounts; their role cannot be assigned or changed here.
       </p>
       <div className="flex justify-end border-t border-border pt-3">
         <Button type="submit" disabled={submitting}>
