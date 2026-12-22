@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import DataTable from "@/components/ui-extras/DataTable";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
