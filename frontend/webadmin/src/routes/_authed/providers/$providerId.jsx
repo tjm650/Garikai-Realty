@@ -93,6 +93,7 @@ export default function ProviderDetailPage() {
   };
 
   const handleDelete = async () => {
+    if (!window.confirm(`Permanently delete provider "${providerDisplayName(provider)}"? Linked records may also be affected.`)) return;
     setDeleting(true);
     try {
       await deleteProvider(provider.id);
