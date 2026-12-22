@@ -11,6 +11,7 @@ export const ROLE_LABELS = {
   operational: "Operational",
   finance: "Finance",
   marketing: "Marketing",
+  super_administrator: "Super Administrator",
 };
 
 export const listAdminAccounts = () => fetchAll(Accounts(), "surname", 200);
