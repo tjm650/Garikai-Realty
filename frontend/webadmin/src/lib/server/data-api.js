@@ -286,7 +286,8 @@ export async function handleEntityRequest(request, entity) {
     }
   }
 
-  if (method !== "GET" && !WRITE_ROLES[config.module]?.includes(admin.role)) {
+  const premiumPackageManager = entity === "MembershipPackage" && admin.role === "marketing";
+  if (method !== "GET" && !WRITE_ROLES[config.module]?.includes(admin.role) && !premiumPackageManager) {
     return Response.json({ error: "You do not have permission to change this resource." }, { status: 403 });
   }
   if (method === "GET") {
@@ -371,6 +372,9 @@ export async function handleEntityRequest(request, entity) {
     if (method === "POST") {
       const body = await request.json();
       const insert = mapInput(entity, body, config, admin);
+      if (premiumPackageManager && insert.membership_type !== "premium") {
+        return Response.json({ error: "Marketing administrators can create Premium membership packages only." }, { status: 403 });
+      }
       const rows = await supabaseRequest(`${config.table}?select=${config.fields.join(",")}`, {
         method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(insert),
       });
@@ -382,6 +386,14 @@ export async function handleEntityRequest(request, entity) {
     if (method === "PATCH") {
       const body = await request.json();
       const update = mapInput(entity, body, config, admin);
+      if (premiumPackageManager) {
+        const existing = await supabaseRequest(`provider_membership_packages?id=eq.${encodeURIComponent(id)}&select=id,membership_type`);
+        if (!existing?.length) return Response.json({ error: "Package not found." }, { status: 404 });
+        if (existing[0].membership_type !== "premium" || (update.membership_type && update.membership_type !== "premium")) {
+          return Response.json({ error: "Marketing administrators can manage Premium membership packages only." }, { status: 403 });
+        }
+        update.membership_type = "premium";
+      }
       const rows = await supabaseRequest(`${config.table}?id=eq.${encodeURIComponent(id)}&select=${config.fields.join(",")}`, {
         method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(update),
       });
@@ -391,6 +403,13 @@ export async function handleEntityRequest(request, entity) {
     }
 
     if (method === "DELETE") {
+      if (premiumPackageManager) {
+        const existing = await supabaseRequest(`provider_membership_packages?id=eq.${encodeURIComponent(id)}&select=id,membership_type`);
+        if (!existing?.length) return Response.json({ error: "Package not found." }, { status: 404 });
+        if (existing[0].membership_type !== "premium") {
+          return Response.json({ error: "Marketing administrators can delete Premium membership packages only." }, { status: 403 });
+        }
+      }
       if (entity === "MembershipPackage") {
         const [memberships, requests] = await Promise.all([
           supabaseRequest(`provider_memberships?package_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
