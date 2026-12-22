@@ -7,14 +7,18 @@ import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import DataTable from "@/components/ui-extras/DataTable";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
-import MarketingPackageForm from "@/components/marketing/MarketingPackageForm";
+import MembershipPackageForm from "@/components/membership/MembershipPackageForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { listMarketingPackages, createMarketingPackage, updateMarketingPackage } from "@/services/marketing";
+import { listMembershipPackages, createMembershipPackage, updateMembershipPackage } from "@/services/memberships";
 import { recordAudit } from "@/services/administration";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { formatMoney } from "@/lib/format";
 
+const listPremiumMarketingPackages = async () => {
+  const packages = await listMembershipPackages();
+  return packages.filter((item) => String(item.membership_type || "").toLowerCase() === "premium");
+};
 
 export default function MarketingPackagesPage() {
   const queryClient = useDataInvalidator();
@@ -23,26 +27,30 @@ export default function MarketingPackagesPage() {
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const packagesQuery = useAsyncData({ queryKey: ["marketing-packages"], queryFn: listMarketingPackages });
+  const packagesQuery = useAsyncData({
+    queryKey: ["membership-packages", "premium-marketing"],
+    queryFn: listPremiumMarketingPackages,
+  });
 
   const save = async (values) => {
     setSaving(true);
     try {
+      const premiumValues = { ...values, membership_type: "premium" };
       if (editing) {
-        await updateMarketingPackage(editing.id, values);
+        await updateMembershipPackage(editing.id, premiumValues);
         toast.success("Premium Marketing Membership package updated.");
       } else {
-        await createMarketingPackage(values);
+        await createMembershipPackage(premiumValues);
         toast.success("Premium Marketing Membership package created.");
       }
       await recordAudit({
         adminName: session.displayName,
         adminEmail: session.adminEmail,
-        action: editing ? "Updated marketing package" : "Created marketing package",
-        module: "Marketing",
-        recordRef: values.package_name,
+        action: editing ? "Updated premium marketing membership package" : "Created premium marketing membership package",
+        module: "Membership",
+        recordRef: premiumValues.package_name,
       });
-      await queryClient.invalidateQueries({ queryKey: ["marketing-packages"] });
+      await queryClient.invalidateQueries({ queryKey: ["membership-packages"] });
       setCreating(false);
       setEditing(null);
     } catch (error) {
@@ -63,18 +71,17 @@ export default function MarketingPackagesPage() {
         </div>
       ),
     },
-    { key: "period", header: "Period", render: (row) => row.period || "—" },
     {
-      key: "price_usd",
+      key: "package_price_usd",
       header: "Price (USD)",
-      sortValue: (row) => Number(row.price_usd) || 0,
-      render: (row) => <span className="tabular-nums">{formatMoney(row.price_usd, "USD")}</span>,
+      sortValue: (row) => Number(row.package_price_usd) || 0,
+      render: (row) => <span className="tabular-nums">{formatMoney(row.package_price_usd, "USD")}</span>,
     },
     {
-      key: "price_zwg",
+      key: "package_price_zwg",
       header: "Price (ZWG)",
-      sortValue: (row) => Number(row.price_zwg) || 0,
-      render: (row) => <span className="tabular-nums">{formatMoney(row.price_zwg, "ZWG")}</span>,
+      sortValue: (row) => Number(row.package_price_zwg) || 0,
+      render: (row) => <span className="tabular-nums">{formatMoney(row.package_price_zwg, "ZWG")}</span>,
     },
     {
       key: "is_active",
@@ -95,7 +102,7 @@ export default function MarketingPackagesPage() {
     <>
       <PageHeader
         title="Premium Marketing Membership Packages"
-        description="The commercial membership offering marketed to providers. These are membership packages, not separate advertising products."
+        description="Premium provider membership packages from the Membership catalogue. Only packages classified as Premium are shown here."
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="mr-2 h-4 w-4" /> Add Package
@@ -107,9 +114,9 @@ export default function MarketingPackagesPage() {
         columns={columns}
         rows={packagesQuery.data || []}
         isLoading={packagesQuery.isLoading}
-        searchPlaceholder="Search packages"
+        searchPlaceholder="Search premium packages"
         emptyTitle="No Premium Marketing Membership packages yet"
-        emptyDescription="Define the packages the Admin team can request activation for."
+        emptyDescription="Create a premium package in the Membership catalogue."
         emptyAction={<Button size="sm" onClick={() => setCreating(true)}>Add Package</Button>}
       />
 
@@ -117,18 +124,22 @@ export default function MarketingPackagesPage() {
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>New Premium Marketing Membership package</DialogTitle>
-            <DialogDescription>Package definitions only; activation requests come from providers.</DialogDescription>
+            <DialogDescription>Package definitions are saved to the Membership catalogue as Premium packages.</DialogDescription>
           </DialogHeader>
-          <MarketingPackageForm onSubmit={save} submitting={saving} />
+          <MembershipPackageForm
+            initial={{ membership_type: "premium" }}
+            onSubmit={save}
+            submitting={saving}
+          />
         </DialogContent>
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit package</DialogTitle>
+            <DialogTitle>Edit Premium Marketing Membership package</DialogTitle>
           </DialogHeader>
-          {editing && <MarketingPackageForm initial={editing} onSubmit={save} submitting={saving} />}
+          {editing && <MembershipPackageForm initial={editing} onSubmit={save} submitting={saving} />}
         </DialogContent>
       </Dialog>
     </>
