@@ -17,6 +17,7 @@ export const createProperty = (data) =>
   });
 
 export const updateProperty = (id, data) => Properties().update(id, data);
+export const deleteProperty = (id) => Properties().delete(id);
 
 export const setPropertyVerification = ({ id, verified, adminName }) =>
   Properties().update(id, {
