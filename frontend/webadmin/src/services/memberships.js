@@ -4,8 +4,10 @@ const Packages = () => dataStore.entities.MembershipPackage;
 const Records = () => dataStore.entities.MembershipRecord;
 
 export const listMembershipPackages = () => fetchAll(Packages(), "-created_date", 200);
+export const listPremiumMembershipPackages = () => fetchWhere(Packages(), { membership_type: "premium" }, "-created_date", 200);
 export const createMembershipPackage = (data) => Packages().create(data);
 export const updateMembershipPackage = (id, data) => Packages().update(id, data);
+export const deleteMembershipPackage = (id) => Packages().delete(id);
 
 export const listMembershipRecords = () => fetchAll(Records(), "-created_date", 500);
 export const listMembershipRecordsByProvider = (providerId) => fetchWhere(Records(), { provider_id: providerId });
