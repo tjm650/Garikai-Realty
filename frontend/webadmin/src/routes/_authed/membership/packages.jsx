@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import DataTable from "@/components/ui-extras/DataTable";
@@ -10,7 +10,7 @@ import StatusBadge from "@/components/ui-extras/StatusBadge";
 import MembershipPackageForm from "@/components/membership/MembershipPackageForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { listMembershipPackages, createMembershipPackage, updateMembershipPackage } from "@/services/memberships";
+import { listMembershipPackages, createMembershipPackage, updateMembershipPackage, deleteMembershipPackage } from "@/services/memberships";
 import { recordAudit } from "@/services/administration";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { formatMoney } from "@/lib/format";
@@ -22,6 +22,18 @@ export default function PackagesPage() {
   const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+
+  const removePackage = async (row) => {
+    if (!window.confirm(`Permanently delete membership package "${row.package_name}"?`)) return;
+    setDeletingId(row.id);
+    try {
+      await deleteMembershipPackage(row.id);
+      await queryClient.invalidateQueries({ queryKey: ["membership-packages"] });
+      toast.success("Membership package deleted.");
+    } catch (error) { toast.error(error?.message || "The package could not be deleted."); }
+    finally { setDeletingId(null); }
+  };
 
   const packagesQuery = useAsyncData({ queryKey: ["membership-packages"], queryFn: listMembershipPackages });
 
@@ -90,9 +102,10 @@ export default function PackagesPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>
-          Edit
-        </Button>
+        <div className="flex items-center justify-end gap-2">
+          <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+          <Button size="sm" variant="destructive" className="h-7" disabled={deletingId === row.id} onClick={() => removePackage(row)} aria-label={`Delete ${row.package_name}`}><Trash2 className="h-3.5 w-3.5" /></Button>
+        </div>
       ),
     },
   ];
