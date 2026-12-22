@@ -93,9 +93,11 @@ export default function AdminAccountsPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        {!(session.role === "executive" && row.role === "executive" && row.admin_id !== session.adminId) ? (
-          <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
-        ) : <span className="text-xs text-muted-foreground">Restricted</span>}
+        <>
+          {!(session.role === "executive" && row.role === "executive" && row.admin_id !== session.adminId) ? (
+            <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+          ) : <span className="text-xs text-muted-foreground">Restricted</span>}
+        </>
       ),
     },
   ];
