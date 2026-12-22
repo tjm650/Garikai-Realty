@@ -1,19 +1,45 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export default function SignInForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setNotice(
-      "Sign-in is not connected.",
-    );
+    if (submitting) return;
+    setNotice("");
+    setSubmitting(true);
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/auth/sign-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          adminId: formData.get("adminId"),
+          password: formData.get("password"),
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        setNotice(payload.error || "Unable to sign in. Check your credentials and try again.");
+        return;
+      }
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setNotice("Unable to connect. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -31,6 +57,7 @@ export default function SignInForm() {
           placeholder="Enter your Admin ID"
           className="h-10 bg-background"
           required
+          disabled={submitting}
         />
       </div>
 
@@ -47,12 +74,14 @@ export default function SignInForm() {
             placeholder="Enter your password"
             className="h-10 bg-background pr-11"
             required
+            disabled={submitting}
           />
           <button
             type="button"
             onClick={() => setShowPassword((visible) => !visible)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
+            disabled={submitting}
             className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -61,17 +90,14 @@ export default function SignInForm() {
       </div>
 
       {notice && (
-        <p
-          role="status"
-          className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2.5 text-sm leading-5 text-warning"
-        >
+        <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm leading-5 text-destructive">
           {notice}
         </p>
       )}
 
-      <Button type="submit" className="h-10 w-full justify-between px-4 text-sm font-semibold">
-        <span className="flex-1">Sign in</span>
-        <ArrowRight className="h-4 w-4" />
+      <Button type="submit" disabled={submitting} className="h-10 w-full justify-between px-4 text-sm font-semibold">
+        <span className="flex-1">{submitting ? "Signing in..." : "Sign in"}</span>
+        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
       </Button>
     </form>
   );
