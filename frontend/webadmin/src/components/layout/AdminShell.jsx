@@ -6,7 +6,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 import { cn } from "@/lib/utils";
 
-export default function AdminShell({ children, role, adminName }) {
+export default function AdminShell({ children, role, adminName, onSignOut }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -42,10 +42,8 @@ export default function AdminShell({ children, role, adminName }) {
           onOpenMobileNav={() => setMobileOpen(true)}
           role={role}
           adminName={adminName}
+          onSignOut={onSignOut}
         />
-        <div className="border-b border-warning/20 bg-warning/5 px-4 py-2 text-center text-xs text-warning md:px-6 lg:px-8 print-hidden">
-          Preview mode: changes are stored only in this browser.
-        </div>
         <main className="flex-1 px-4 py-6 md:px-6 lg:px-8">{children}</main>
       </div>
     </div>
