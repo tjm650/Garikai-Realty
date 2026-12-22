@@ -410,14 +410,43 @@ export async function handleEntityRequest(request, entity) {
           return Response.json({ error: "Marketing administrators can delete Premium membership packages only." }, { status: 403 });
         }
       }
-      if (entity === "MembershipPackage") {
-        const [memberships, requests] = await Promise.all([
-          supabaseRequest(`provider_memberships?package_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
-          supabaseRequest(`provider_membership_requests?package_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+      if (entity === "Provider") {
+        const [bookings, campaigns, placements] = await Promise.all([
+          supabaseRequest(`bookings?provider_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+          supabaseRequest(`property_marketing_campaigns?provider_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+          supabaseRequest(`provider_tenant_placements?provider_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
         ]);
-        if (memberships?.length || requests?.length) {
+        if (bookings?.length || campaigns?.length || placements?.length) {
+          const dependencies = [
+            bookings?.length && "bookings",
+            campaigns?.length && "marketing campaigns",
+            placements?.length && "tenant placements",
+          ].filter(Boolean).join(", ");
+          return Response.json({ error: `This provider cannot be deleted while linked ${dependencies} exist. Resolve or remove those records first.` }, { status: 409 });
+        }
+      }
+      if (entity === "Property") {
+        const [bookings, campaigns, tenants, placements] = await Promise.all([
+          supabaseRequest(`bookings?property_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+          supabaseRequest(`property_marketing_campaigns?property_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+          supabaseRequest(`provider_tenants?property_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+          supabaseRequest(`provider_tenant_placements?property_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+        ]);
+        if (bookings?.length || campaigns?.length || tenants?.length || placements?.length) {
+          const dependencies = [
+            bookings?.length && "bookings",
+            campaigns?.length && "marketing campaigns",
+            tenants?.length && "tenant records",
+            placements?.length && "tenant placements",
+          ].filter(Boolean).join(", ");
+          return Response.json({ error: `This property cannot be deleted while linked ${dependencies} exist. Resolve or remove those records first.` }, { status: 409 });
+        }
+      }
+      if (entity === "MembershipPackage") {
+        const memberships = await supabaseRequest(`provider_memberships?package_id=eq.${encodeURIComponent(id)}&select=id&limit=1`);
+        if (memberships?.length) {
           return Response.json({
-            error: "This package is already referenced by membership records or requests and cannot be deleted. Deactivate it instead.",
+            error: "This package is assigned to one or more membership records and cannot be deleted. Deactivate it instead.",
           }, { status: 409 });
         }
       }
