@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import DataTable from "@/components/ui-extras/DataTable";
@@ -10,15 +10,10 @@ import StatusBadge from "@/components/ui-extras/StatusBadge";
 import MembershipPackageForm from "@/components/membership/MembershipPackageForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { listMembershipPackages, createMembershipPackage, updateMembershipPackage } from "@/services/memberships";
+import { listPremiumMembershipPackages, createMembershipPackage, updateMembershipPackage, deleteMembershipPackage } from "@/services/memberships";
 import { recordAudit } from "@/services/administration";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { formatMoney } from "@/lib/format";
-
-const listPremiumMarketingPackages = async () => {
-  const packages = await listMembershipPackages();
-  return packages.filter((item) => String(item.membership_type || "").toLowerCase() === "premium");
-};
 
 export default function MarketingPackagesPage() {
   const queryClient = useDataInvalidator();
@@ -26,11 +21,14 @@ export default function MarketingPackagesPage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   const packagesQuery = useAsyncData({
     queryKey: ["membership-packages", "premium-marketing"],
-    queryFn: listPremiumMarketingPackages,
+    queryFn: listPremiumMembershipPackages,
   });
+
+  const refreshPackages = () => queryClient.invalidateQueries({ queryKey: ["membership-packages"] });
 
   const save = async (values) => {
     setSaving(true);
@@ -50,13 +48,38 @@ export default function MarketingPackagesPage() {
         module: "Membership",
         recordRef: premiumValues.package_name,
       });
-      await queryClient.invalidateQueries({ queryKey: ["membership-packages"] });
+      await refreshPackages();
       setCreating(false);
       setEditing(null);
     } catch (error) {
       toast.error(error?.message || "The package could not be saved.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const removePackage = async (row) => {
+    const confirmed = window.confirm(
+      `Delete "${row.package_name}"? This permanently removes the premium membership package.`,
+    );
+    if (!confirmed) return;
+
+    setDeletingId(row.id);
+    try {
+      await deleteMembershipPackage(row.id);
+      await recordAudit({
+        adminName: session.displayName,
+        adminEmail: session.adminEmail,
+        action: "Deleted premium marketing membership package",
+        module: "Membership",
+        recordRef: row.package_name,
+      });
+      toast.success("Premium membership package deleted.");
+      await refreshPackages();
+    } catch (error) {
+      toast.error(error?.message || "The package could not be deleted.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -93,7 +116,19 @@ export default function MarketingPackagesPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+        <div className="flex items-center justify-end gap-2">
+          <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            className="h-7"
+            disabled={deletingId === row.id}
+            onClick={() => removePackage(row)}
+            aria-label={`Delete ${row.package_name}`}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -102,7 +137,7 @@ export default function MarketingPackagesPage() {
     <>
       <PageHeader
         title="Premium Marketing Membership Packages"
-        description="Premium provider membership packages from the Membership catalogue. Only packages classified as Premium are shown here."
+        description="Premium provider membership packages from the Membership catalogue. Only Premium packages are shown and managed here."
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="mr-2 h-4 w-4" /> Add Package
@@ -110,14 +145,20 @@ export default function MarketingPackagesPage() {
         }
       />
 
+      {packagesQuery.isError && (
+        <p role="alert" className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          Could not load premium membership packages: {packagesQuery.error?.message || "Please try again."}
+        </p>
+      )}
+
       <DataTable
         columns={columns}
         rows={packagesQuery.data || []}
         isLoading={packagesQuery.isLoading}
         searchPlaceholder="Search premium packages"
-        emptyTitle="No Premium Marketing Membership packages yet"
-        emptyDescription="Create a premium package in the Membership catalogue."
-        emptyAction={<Button size="sm" onClick={() => setCreating(true)}>Add Package</Button>}
+        emptyTitle={packagesQuery.isError ? "Packages could not be loaded" : "No premium membership packages yet"}
+        emptyDescription={packagesQuery.isError ? "Check your administrator session and connection, then refresh the page." : "Create a premium package in the Membership catalogue."}
+        emptyAction={<Button size="sm" onClick={() => packagesQuery.refetch()}>Refresh</Button>}
       />
 
       <Dialog open={creating} onOpenChange={setCreating}>
@@ -139,7 +180,7 @@ export default function MarketingPackagesPage() {
           <DialogHeader>
             <DialogTitle>Edit Premium Marketing Membership package</DialogTitle>
           </DialogHeader>
-          {editing && <MembershipPackageForm initial={editing} onSubmit={save} submitting={saving} />}
+          {editing && <MembershipPackageForm initial={{ ...editing, membership_type: "premium" }} onSubmit={save} submitting={saving} />}
         </DialogContent>
       </Dialog>
     </>
