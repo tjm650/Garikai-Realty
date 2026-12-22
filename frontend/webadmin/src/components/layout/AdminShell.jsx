@@ -23,6 +23,7 @@ export default function AdminShell({ children, role, adminName, onSignOut }) {
           onToggle={() => setCollapsed((v) => !v)}
           role={role}
           adminName={adminName}
+          onSignOut={onSignOut}
         />
       </aside>
 
@@ -33,17 +34,13 @@ export default function AdminShell({ children, role, adminName, onSignOut }) {
             onToggle={() => setMobileOpen(false)}
             role={role}
             adminName={adminName}
+            onSignOut={onSignOut}
           />
         </SheetContent>
       </Sheet>
 
       <div className={cn("flex min-h-screen flex-col transition-[padding]", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
-        <Topbar
-          onOpenMobileNav={() => setMobileOpen(true)}
-          role={role}
-          adminName={adminName}
-          onSignOut={onSignOut}
-        />
+        <Topbar onOpenMobileNav={() => setMobileOpen(true)} />
         <main className="flex-1 px-4 py-6 md:px-6 lg:px-8">{children}</main>
       </div>
     </div>
