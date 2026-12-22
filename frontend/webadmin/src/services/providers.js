@@ -16,6 +16,7 @@ export const createProvider = (data) =>
   });
 
 export const updateProvider = (id, data) => Providers().update(id, data);
+export const deleteProvider = (id) => Providers().delete(id);
 
 export const setProviderVerification = ({ id, verified }) =>
   Providers().update(id, { verified });
