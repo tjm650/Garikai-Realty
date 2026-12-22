@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { navGroupsForRole } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +37,10 @@ export function Brand({ collapsed }) {
   );
 }
 
-export default function Sidebar({ collapsed, onToggle, role, adminName }) {
+export default function Sidebar({ collapsed, onToggle, role, adminName, onSignOut }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   const groups = navGroupsForRole(role);
   const [expanded, setExpanded] = useState(() => {
     const active = groups.find((g) => groupIsActive(pathname, g));
@@ -45,6 +49,17 @@ export default function Sidebar({ collapsed, onToggle, role, adminName }) {
 
   const toggleGroup = (key) =>
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await onSignOut?.();
+    } finally {
+      router.replace("/signin");
+      router.refresh();
+    }
+  };
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
@@ -140,17 +155,29 @@ export default function Sidebar({ collapsed, onToggle, role, adminName }) {
 
       <div className="border-t border-sidebar-border p-3">
         <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-navy text-[11px] font-semibold uppercase text-white">
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-navy text-[11px] font-semibold uppercase text-white"
+            aria-hidden="true"
+          >
             {(adminName || "LP").slice(0, 2)}
           </span>
           {!collapsed && (
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[13px] font-medium text-foreground">{adminName || "Administrator"}</p>
-              <p className="truncate text-[11px] capitalize text-muted-foreground">
-                {role ? role.replace(/_/g, " ") : "Administrator"}
-              </p>
-            </div>
+            <p className="min-w-0 flex-1 truncate text-[13px] font-medium leading-tight text-foreground">
+              {adminName || "Administrator"}
+            </p>
           )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="shrink-0 text-muted-foreground hover:text-foreground"
+            title={signingOut ? "Signing out..." : "Sign out"}
+            aria-label={signingOut ? "Signing out" : "Sign out"}
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
         </div>
       </div>
     </div>
