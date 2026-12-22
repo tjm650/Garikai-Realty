@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
-import { Plus, Trash2 } from "lucide-react";
+import { useAsyncData } from "@/hooks/use-async-data";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import DataTable from "@/components/ui-extras/DataTable";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { listProperties, PROPERTY_TYPES, deleteProperty } from "@/services/properties";
+import { listProperties, PROPERTY_TYPES } from "@/services/properties";
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { formatDate, formatMoney } from "@/lib/format";
 
@@ -19,19 +19,6 @@ export default function PropertiesPage() {
   const [verification, setVerification] = useState("all");
   const [type, setType] = useState("all");
   const [providerId, setProviderId] = useState("all");
-  const [deletingId, setDeletingId] = useState(null);
-  const queryClient = useDataInvalidator();
-
-  const removeProperty = async (property) => {
-    if (!window.confirm(`Permanently delete property "${property.name}"?`)) return;
-    setDeletingId(property.id);
-    try {
-      await deleteProperty(property.id);
-      await Promise.all([queryClient.invalidateQueries({ queryKey: ["properties"] }), queryClient.invalidateQueries({ queryKey: ["property", property.id] })]);
-      toast.success("Property deleted.");
-    } catch (error) { toast.error(error?.message || "The property could not be deleted."); }
-    finally { setDeletingId(null); }
-  };
 
   const propertiesQuery = useAsyncData({ queryKey: ["properties"], queryFn: listProperties });
   const providersQuery = useAsyncData({ queryKey: ["providers"], queryFn: listProviders });
@@ -104,8 +91,7 @@ export default function PropertiesPage() {
       sortable: false,
       render: (row) => (
         <div className="flex items-center justify-end gap-2">
-          <Button asChild size="sm" variant="outline" className="h-7"><Link href={`/properties/${row.id}`}>View</Link></Button>
-          <Button size="sm" variant="destructive" className="h-7" disabled={deletingId === row.id} onClick={() => removeProperty(row)} aria-label={`Delete ${row.name}`}><Trash2 className="h-3.5 w-3.5" /></Button>
+          <Button asChild size="sm" variant="outline" className="h-7"><Link href={`/properties/${row.id}`}>View details</Link></Button>
         </div>
       ),
     },
