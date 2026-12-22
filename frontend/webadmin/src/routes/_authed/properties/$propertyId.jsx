@@ -180,6 +180,10 @@ export default function PropertyDetailPage() {
               <DetailRow label="Bathrooms">{property.bathrooms}</DetailRow>
               <DetailRow label="Total rooms">{property.total_rooms}</DetailRow>
               <DetailRow label="Available rooms">{property.available_rooms}</DetailRow>
+              <DetailRow label="1H/R available">{property.available_1h_rooms ?? 0}</DetailRow>
+              <DetailRow label="2H/R available">{property.available_2h_rooms ?? 0}</DetailRow>
+              <DetailRow label="3H/R available">{property.available_3h_rooms ?? 0}</DetailRow>
+              <DetailRow label="4H/R available">{property.available_4h_rooms ?? 0}</DetailRow>
               <DetailRow label="Gender preference"><span className="capitalize">{property.gender_preference || "any"}</span></DetailRow>
               <DetailRow label="Campus">{property.campus_name}</DetailRow>
               <DetailRow label="Distance from campus">{property.distance_from_campus ? `${property.distance_from_campus} km` : null}</DetailRow>
