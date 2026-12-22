@@ -75,6 +75,7 @@ export default function PropertyDetailPage() {
   };
 
   const handleDelete = async () => {
+    if (!window.confirm(`Permanently delete property "${property.name}"?`)) return;
     setDeleting(true);
     try {
       await deleteProperty(property.id);
