@@ -411,15 +411,17 @@ export async function handleEntityRequest(request, entity) {
         }
       }
       if (entity === "Provider") {
-        const [bookings, campaigns, placements] = await Promise.all([
+        const [bookings, campaigns, tenants, placements] = await Promise.all([
           supabaseRequest(`bookings?provider_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
           supabaseRequest(`property_marketing_campaigns?provider_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
+          supabaseRequest(`provider_tenants?provider_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
           supabaseRequest(`provider_tenant_placements?provider_id=eq.${encodeURIComponent(id)}&select=id&limit=1`),
         ]);
-        if (bookings?.length || campaigns?.length || placements?.length) {
+        if (bookings?.length || campaigns?.length || tenants?.length || placements?.length) {
           const dependencies = [
             bookings?.length && "bookings",
             campaigns?.length && "marketing campaigns",
+            tenants?.length && "tenant records",
             placements?.length && "tenant placements",
           ].filter(Boolean).join(", ");
           return Response.json({ error: `This provider cannot be deleted while linked ${dependencies} exist. Resolve or remove those records first.` }, { status: 409 });
