@@ -20,6 +20,7 @@ export default function PackagesPage() {
   const queryClient = useDataInvalidator();
   const session = useAdminSession();
   const [editing, setEditing] = useState(null);
+  const [viewing, setViewing] = useState(null);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -31,6 +32,7 @@ export default function PackagesPage() {
       await deleteMembershipPackage(row.id);
       await queryClient.invalidateQueries({ queryKey: ["membership-packages"] });
       toast.success("Membership package deleted.");
+      setViewing(null);
     } catch (error) { toast.error(error?.message || "The package could not be deleted."); }
     finally { setDeletingId(null); }
   };
@@ -103,8 +105,8 @@ export default function PackagesPage() {
       sortable: false,
       render: (row) => (
         <div className="flex items-center justify-end gap-2">
+          <Button size="sm" variant="outline" className="h-7" onClick={() => setViewing(row)}>View details</Button>
           <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
-          <Button size="sm" variant="destructive" className="h-7" disabled={deletingId === row.id} onClick={() => removePackage(row)} aria-label={`Delete ${row.package_name}`}><Trash2 className="h-3.5 w-3.5" /></Button>
         </div>
       ),
     },
@@ -131,6 +133,32 @@ export default function PackagesPage() {
         emptyDescription="Create the provider membership packages the Admin team manages."
         emptyAction={<Button size="sm" onClick={() => setCreating(true)}>Add Package</Button>}
       />
+
+      <Dialog open={Boolean(viewing)} onOpenChange={(open) => !open && setViewing(null)}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{viewing?.package_name || "Membership package details"}</DialogTitle>
+            <DialogDescription>Membership package record details and available record actions.</DialogDescription>
+          </DialogHeader>
+          {viewing && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">{viewing.package_description || "No description saved."}</p>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div><dt className="text-muted-foreground">Type</dt><dd className="font-medium capitalize">{viewing.membership_type || "—"}</dd></div>
+                <div><dt className="text-muted-foreground">Availability</dt><dd className="font-medium">{viewing.is_active ? "Available" : "Unavailable"}</dd></div>
+                <div><dt className="text-muted-foreground">Price (USD)</dt><dd className="font-medium">{formatMoney(viewing.package_price_usd, "USD")}</dd></div>
+                <div><dt className="text-muted-foreground">Price (ZWG)</dt><dd className="font-medium">{formatMoney(viewing.package_price_zwg, "ZWG")}</dd></div>
+              </dl>
+              <div className="flex justify-between border-t pt-4">
+                <Button variant="destructive" onClick={() => removePackage(viewing)} disabled={deletingId === viewing.id}>
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete package
+                </Button>
+                <Button variant="outline" onClick={() => { setEditing(viewing); setViewing(null); }}>Edit package</Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
