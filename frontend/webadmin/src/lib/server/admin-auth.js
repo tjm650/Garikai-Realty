@@ -83,7 +83,7 @@ export async function getActiveAdmin(accessToken) {
   const rows = await response.json();
   const profile = rows[0];
   if (!profile || profile.auth_user_id !== user.id) return null;
-  if (!["executive", "customer_service", "operational", "finance", "marketing"].includes(profile.role)) return null;
+  if (!["super_administrator", "executive", "customer_service", "operational", "finance", "marketing"].includes(profile.role)) return null;
   return { ...profile, auth_user_id: user.id };
 }
 
@@ -93,7 +93,7 @@ export async function requireAdmin(request, allowedRoles = null) {
   if (!admin) {
     return { error: Response.json({ error: "Authentication required." }, { status: 401 }) };
   }
-  if (allowedRoles && !allowedRoles.includes(admin.role)) {
+  if (allowedRoles && admin.role !== "super_administrator" && !allowedRoles.includes(admin.role)) {
     return { error: Response.json({ error: "You do not have permission to perform this action." }, { status: 403 }) };
   }
   return { admin, accessToken };
