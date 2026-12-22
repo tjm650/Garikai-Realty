@@ -21,15 +21,11 @@ export default function CampaignForm({ initial, providers = [], properties = [],
     campaign_description: "",
     objectives: "",
     channels: [],
-    planned_activities: "",
-    actual_activities: "",
     status: "draft",
-    progress: 0,
     starts_at: "",
     ends_at: "",
     budget_amount: "",
     currency_type: "USD",
-    notes: "",
     ...(initial || {}),
   });
   const [error, setError] = useState("");
@@ -59,14 +55,10 @@ export default function CampaignForm({ initial, providers = [], properties = [],
       package_id: values.package_id || null,
       campaign_description: values.campaign_description || null,
       objectives: values.objectives || null,
-      planned_activities: values.planned_activities || null,
-      actual_activities: values.actual_activities || null,
-      progress: Number(values.progress) || 0,
       starts_at: values.starts_at || null,
       ends_at: values.ends_at || null,
       budget_amount: num(values.budget_amount),
       currency_type: values.currency_type || null,
-      notes: values.notes || null,
     });
   };
 
@@ -165,12 +157,6 @@ export default function CampaignForm({ initial, providers = [], properties = [],
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Planned activities">
-          <Textarea rows={2} value={values.planned_activities || ""} onChange={(e) => set("planned_activities", e.target.value)} />
-        </Field>
-        <Field label="Actual activities">
-          <Textarea rows={2} value={values.actual_activities || ""} onChange={(e) => set("actual_activities", e.target.value)} />
-        </Field>
         <Field label="Status">
           <Select value={values.status} onValueChange={(v) => set("status", v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
@@ -180,9 +166,6 @@ export default function CampaignForm({ initial, providers = [], properties = [],
               ))}
             </SelectContent>
           </Select>
-        </Field>
-        <Field label="Progress (%)">
-          <Input type="number" min="0" max="100" value={values.progress ?? 0} onChange={(e) => set("progress", e.target.value)} />
         </Field>
         <Field label="Start date"><Input type="date" value={values.starts_at || ""} onChange={(e) => set("starts_at", e.target.value)} /></Field>
         <Field label="End date"><Input type="date" value={values.ends_at || ""} onChange={(e) => set("ends_at", e.target.value)} /></Field>
@@ -198,9 +181,6 @@ export default function CampaignForm({ initial, providers = [], properties = [],
         </Field>
       </div>
 
-      <Field label="Internal notes">
-        <Textarea rows={2} value={values.notes || ""} onChange={(e) => set("notes", e.target.value)} />
-      </Field>
 
       <div className="flex justify-end gap-2 border-t border-border pt-3">
         <Button type="submit" disabled={submitting}>

@@ -3,14 +3,15 @@ import { dataStore, fetchAll, fetchWhere } from "@/services/api";
 const Accounts = () => dataStore.entities.AdminAccount;
 const Audit = () => dataStore.entities.AuditLog;
 
-export const ADMIN_ROLES = ["admin", "customer_service", "operational", "finance", "marketing"];
+export const ADMIN_ROLES = ["executive", "customer_service", "operational", "finance", "marketing"];
 
 export const ROLE_LABELS = {
-  admin: "Admin",
+  executive: "Executive Admin",
   customer_service: "Customer Service",
   operational: "Operational",
   finance: "Finance",
   marketing: "Marketing",
+  super_administrator: "Super Administrator",
 };
 
 export const listAdminAccounts = () => fetchAll(Accounts(), "surname", 200);
@@ -25,13 +26,7 @@ export async function findAdminAccountByEmail(email) {
 
 export const listAuditLogs = () => fetchAll(Audit(), "-created_date", 500);
 
-export async function recordAudit({ adminName, adminEmail, action, module, recordRef, details }) {
-  return Audit().create({
-    admin_name: adminName || "Admin team",
-    admin_email: adminEmail || "",
-    action,
-    module,
-    record_ref: recordRef || "",
-    details: details || "",
-  });
+// Mutating API routes write audit entries server-side after successful database changes.
+export async function recordAudit() {
+  return true;
 }

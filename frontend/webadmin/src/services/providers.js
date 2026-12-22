@@ -16,14 +16,10 @@ export const createProvider = (data) =>
   });
 
 export const updateProvider = (id, data) => Providers().update(id, data);
+export const deleteProvider = (id) => Providers().delete(id);
 
-export const setProviderVerification = ({ id, verified, adminName, notes }) =>
-  Providers().update(id, {
-    verified,
-    verified_at: verified ? new Date().toISOString() : null,
-    verified_by: verified ? adminName || "Admin team" : null,
-    verification_notes: notes ?? null,
-  });
+export const setProviderVerification = ({ id, verified }) =>
+  Providers().update(id, { verified });
 
 export async function providerSummary() {
   const [total, verified] = await Promise.all([countWhere(Providers()), countWhere(Providers(), { verified: true })]);

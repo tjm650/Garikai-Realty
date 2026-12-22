@@ -85,11 +85,9 @@ export default function ProvidersPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        <Button asChild variant="outline" size="sm" className="h-7">
-          <Link href={`/providers/${row.id}`}>
-            View
-          </Link>
-        </Button>
+        <div className="flex items-center justify-end gap-2">
+          <Button asChild variant="outline" size="sm" className="h-7"><Link href={`/providers/${row.id}`}>View details</Link></Button>
+        </div>
       ),
     },
   ];

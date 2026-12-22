@@ -15,7 +15,6 @@ import CampaignForm from "@/components/marketing/CampaignForm";
 import PerformanceEntryForm from "@/components/marketing/PerformanceEntryForm";
 import ReportForm from "@/components/marketing/ReportForm";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -201,26 +200,10 @@ export default function CampaignDetailPage() {
               <DetailRow label="Channels">
                 {Array.isArray(campaign.channels) && campaign.channels.length ? campaign.channels.join(", ") : null}
               </DetailRow>
-              <DetailRow label="Progress">
-                <div className="mt-1 flex items-center gap-2">
-                  <Progress value={Number(campaign.progress) || 0} className="h-1.5 w-24" />
-                  <span className="text-[11px]">{campaign.progress || 0}%</span>
-                </div>
-              </DetailRow>
             </dl>
             {campaign.campaign_description && (
               <p className="mt-3 rounded-md bg-muted/50 p-3 text-[13px] text-foreground">{campaign.campaign_description}</p>
             )}
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Planned activities</p>
-                <p className="mt-1 whitespace-pre-wrap text-[13px]">{campaign.planned_activities || "Not recorded"}</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Actual activities</p>
-                <p className="mt-1 whitespace-pre-wrap text-[13px]">{campaign.actual_activities || "Not recorded"}</p>
-              </div>
-            </div>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-5">

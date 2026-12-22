@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
@@ -14,13 +15,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { listReports, createReport, listCampaigns, listMarketingPackages } from "@/services/marketing";
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { listProperties } from "@/services/properties";
-import { recordAudit } from "@/services/administration";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { formatDate } from "@/lib/format";
 
 
 export default function ReportsPage() {
-  const queryClient = useDataInvalidator();
+  const router = useRouter();
   const session = useAdminSession();
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -42,17 +42,10 @@ export default function ReportsPage() {
   const handleCreate = async (values) => {
     setSaving(true);
     try {
-      await createReport(values);
-      await recordAudit({
-        adminName: session.displayName,
-        adminEmail: session.adminEmail,
-        action: "Generated performance report",
-        module: "Marketing",
-        recordRef: values.title,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["reports"] });
+      const report = await createReport(values);
       setCreating(false);
-      toast.success("Report generated.");
+      router.push(`/marketing/reports/${report.id}`);
+      toast.success("Performance report generated from recorded campaign metrics.");
     } catch (error) {
       toast.error(error?.message || "The report could not be generated.");
     } finally {
@@ -100,7 +93,7 @@ export default function ReportsPage() {
     <>
       <PageHeader
         title="Property Performance Reports"
-        description="Reports on the marketing performance of marketed properties, prepared for the relevant provider."
+        description="Reports are generated from recorded campaign and property performance data; no separate report records are stored."
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="mr-2 h-4 w-4" /> Generate Report

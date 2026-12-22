@@ -25,15 +25,20 @@ const EMPTY = {
   bathrooms: "",
   total_rooms: "",
   available_rooms: "",
+  available_1h_rooms: 0,
+  available_2h_rooms: 0,
+  available_3h_rooms: 0,
+  available_4h_rooms: 0,
   price: "",
   currency: "USD",
   price_per_semester: "",
   price_per_month: "",
+  price_per_week: "",
+  price_per_day: "",
   distance_from_campus: "",
   campus_name: "NUST",
   gender_preference: "any",
   amenities: "",
-  images: "",
   location: "",
   is_available: true,
 };
@@ -59,7 +64,7 @@ function Field({ label, children, hint, className }) {
 }
 
 export default function PropertyForm({ initial, providers = [], onSubmit, submitting, submitLabel = "Save property" }) {
-  const [values, setValues] = useState({ ...EMPTY, ...(initial || {}) });
+  const [values, setValues] = useState({ ...EMPTY, ...(initial || {}), city: initial?.city || "Bulawayo" });
   const [error, setError] = useState("");
 
   const set = (key, value) => setValues((prev) => ({ ...prev, [key]: value }));
@@ -69,6 +74,7 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
     setError("");
     if (!values.name.trim()) return setError("Property name is required.");
     if (!values.provider_id) return setError("Select the provider that owns this property.");
+    if (values.city !== "Bulawayo") return setError("Properties can only be registered in Bulawayo at this stage.");
     if (values.location && !/^https?:\/\//i.test(values.location)) {
       return setError("The Google Maps location link must start with http:// or https://");
     }
@@ -87,13 +93,18 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
       bathrooms: num(values.bathrooms),
       total_rooms: num(values.total_rooms),
       available_rooms: num(values.available_rooms),
+      available_1h_rooms: num(values.available_1h_rooms),
+      available_2h_rooms: num(values.available_2h_rooms),
+      available_3h_rooms: num(values.available_3h_rooms),
+      available_4h_rooms: num(values.available_4h_rooms),
       price: num(values.price),
       price_per_semester: num(values.price_per_semester),
       price_per_month: num(values.price_per_month),
+      price_per_week: num(values.price_per_week),
+      price_per_day: num(values.price_per_day),
       distance_from_campus: num(values.distance_from_campus),
       campus_name: values.campus_name || null,
       amenities: toList(values.amenities),
-      images: toList(values.images),
       location: values.location || null,
     });
   };
@@ -128,7 +139,7 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
           <Field label="Property number">
             <Input value={values.property_no || ""} onChange={(e) => set("property_no", e.target.value)} placeholder="GR-P-0001" />
           </Field>
-          <Field label="Property type">
+          <Field label="Property classification">
             <Select value={values.property_type || "none"} onValueChange={(v) => set("property_type", v === "none" ? "" : v)}>
               <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
               <SelectContent>
@@ -253,6 +264,18 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
           <Field label="Available rooms">
             <Input type="number" min="0" value={values.available_rooms ?? ""} onChange={(e) => set("available_rooms", e.target.value)} />
           </Field>
+          <Field label="1H/R available">
+            <Input type="number" min="0" step="1" value={values.available_1h_rooms ?? 0} onChange={(e) => set("available_1h_rooms", e.target.value)} />
+          </Field>
+          <Field label="2H/R available">
+            <Input type="number" min="0" step="1" value={values.available_2h_rooms ?? 0} onChange={(e) => set("available_2h_rooms", e.target.value)} />
+          </Field>
+          <Field label="3H/R available">
+            <Input type="number" min="0" step="1" value={values.available_3h_rooms ?? 0} onChange={(e) => set("available_3h_rooms", e.target.value)} />
+          </Field>
+          <Field label="4H/R available">
+            <Input type="number" min="0" step="1" value={values.available_4h_rooms ?? 0} onChange={(e) => set("available_4h_rooms", e.target.value)} />
+          </Field>
           <Field label="Campus">
             <Input value={values.campus_name || ""} onChange={(e) => set("campus_name", e.target.value)} />
           </Field>
@@ -262,12 +285,6 @@ export default function PropertyForm({ initial, providers = [], onSubmit, submit
             value={Array.isArray(values.amenities) ? values.amenities.join(", ") : values.amenities || ""}
             onChange={(e) => set("amenities", e.target.value)}
             placeholder="Wi-Fi, Water tank, Borehole, Security"
-          />
-        </Field>
-        <Field label="Property image links" hint="One image URL per entry, separated by commas.">
-          <Input
-            value={Array.isArray(values.images) ? values.images.join(", ") : values.images || ""}
-            onChange={(e) => set("images", e.target.value)}
           />
         </Field>
         <label className="flex items-center gap-2 text-[13px]">

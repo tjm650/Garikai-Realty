@@ -74,7 +74,7 @@ export default function AdminAccountsPage() {
       key: "role",
       header: "Role",
       sortValue: (row) => row.role,
-      render: (row) => <StatusBadge value={row.role} tone={row.role === "admin" ? "brand" : "neutral"} label={ROLE_LABELS[row.role] || row.role} />,
+      render: (row) => <StatusBadge value={row.role} tone={row.role === "executive" ? "brand" : "neutral"} label={ROLE_LABELS[row.role] || row.role} />,
     },
     {
       key: "is_active",
@@ -93,7 +93,11 @@ export default function AdminAccountsPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+        <>
+          {!(session.role === "executive" && row.role === "executive" && row.admin_id !== session.adminId) ? (
+            <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(row)}>Edit</Button>
+          ) : <span className="text-xs text-muted-foreground">Restricted</span>}
+        </>
       ),
     },
   ];
@@ -102,7 +106,7 @@ export default function AdminAccountsPage() {
     <>
       <PageHeader
         title="Admin Accounts"
-        description="Administrative accounts for the Garikai Realty Admin team. Only users with the admin profile role can manage this module."
+        description="Administrative accounts for the Garikai Realty Admin team. Executive Admins can manage accounts except other Executive Admins. Super Administrators can manage all accounts."
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="mr-2 h-4 w-4" /> Add Administrator
@@ -126,7 +130,7 @@ export default function AdminAccountsPage() {
           <DialogHeader>
             <DialogTitle>New administrator</DialogTitle>
             <DialogDescription>
-              Passwords are never stored or displayed here. The administrator signs in with their own credentials.
+              Set the administrator’s initial password. Supabase Auth securely stores and verifies it; the admin profile stores no password.
             </DialogDescription>
           </DialogHeader>
           <AdminAccountForm onSubmit={save} submitting={saving} />

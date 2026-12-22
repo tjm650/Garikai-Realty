@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
-import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
-import { CheckCircle2, Loader2, Mail, Printer } from "lucide-react";
-import { toast } from "sonner";
+import { useAsyncData } from "@/hooks/use-async-data";
+import { Loader2, Mail, Printer } from "lucide-react";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
 import EmptyState from "@/components/ui-extras/EmptyState";
@@ -14,7 +13,6 @@ import EmailComposer from "@/components/email/EmailComposer";
 import { Button } from "@/components/ui/button";
 import {
   getReport,
-  updateReport,
   listPerformanceByCampaign,
   listMarketingPackages,
   listCampaigns,
@@ -22,7 +20,6 @@ import {
 } from "@/services/marketing";
 import { listProviders } from "@/services/providers";
 import { listProperties } from "@/services/properties";
-import { recordAudit } from "@/services/administration";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { formatDate } from "@/lib/format";
 
@@ -30,10 +27,8 @@ import { formatDate } from "@/lib/format";
 export default function ReportDetailPage() {
   const { reportId } = useParams();
   const router = useRouter();
-  const queryClient = useDataInvalidator();
   const session = useAdminSession();
   const [composing, setComposing] = useState(false);
-  const [finalising, setFinalising] = useState(false);
 
   const reportQuery = useAsyncData({ queryKey: ["report", reportId], queryFn: () => getReport(reportId) });
   const providersQuery = useAsyncData({ queryKey: ["providers"], queryFn: listProviders });
@@ -44,8 +39,7 @@ export default function ReportDetailPage() {
   const report = reportQuery.data;
   const performanceQuery = useAsyncData({
     queryKey: ["performance", report?.campaign_id],
-    queryFn: () => listPerformanceByCampaign(report.campaign_id),
-    enabled: Boolean(report?.campaign_id),
+    queryFn: () => report?.campaign_id ? listPerformanceByCampaign(report.campaign_id) : Promise.resolve([]),
   });
 
   const provider = (providersQuery.data || []).find((p) => p.id === report?.provider_id);
@@ -64,32 +58,7 @@ export default function ReportDetailPage() {
     return acc;
   }, {});
 
-  const handleFinalise = async () => {
-    setFinalising(true);
-    try {
-      await updateReport(report.id, { status: "final" });
-      await recordAudit({
-        adminName: session.displayName,
-        adminEmail: session.adminEmail,
-        action: "Marked report final",
-        module: "Marketing",
-        recordRef: report.title,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["report", reportId] });
-      await queryClient.invalidateQueries({ queryKey: ["reports"] });
-      toast.success("Report marked as final.");
-    } catch (error) {
-      toast.error(error?.message || "The report could not be updated.");
-    } finally {
-      setFinalising(false);
-    }
-  };
 
-  const handleEmailed = async () => {
-    await updateReport(report.id, { emailed_at: new Date().toISOString() });
-    await queryClient.invalidateQueries({ queryKey: ["report", reportId] });
-    await queryClient.invalidateQueries({ queryKey: ["reports"] });
-  };
 
   if (reportQuery.isLoading) {
     return (
@@ -127,12 +96,6 @@ Garikai Realty Admin team`;
         meta={<div className="mt-2"><StatusBadge value={report.status} /></div>}
         actions={
           <>
-            {report.status !== "final" && (
-              <Button variant="outline" size="sm" onClick={handleFinalise} disabled={finalising}>
-                {finalising ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-                Mark final
-              </Button>
-            )}
             <Button variant="outline" size="sm" onClick={() => window.print()}>
               <Printer className="mr-2 h-4 w-4" /> Print
             </Button>
@@ -168,7 +131,6 @@ Garikai Realty Admin team`;
         defaultBody={defaultEmailBody}
         relatedType="performance_report"
         relatedId={report.id}
-        onSent={handleEmailed}
       />
     </>
   );

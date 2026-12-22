@@ -145,9 +145,9 @@ export default function Sidebar({ collapsed, onToggle, role, adminName }) {
           </span>
           {!collapsed && (
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[13px] font-medium text-foreground">{adminName || "Local preview"}</p>
+              <p className="truncate text-[13px] font-medium text-foreground">{adminName || "Administrator"}</p>
               <p className="truncate text-[11px] capitalize text-muted-foreground">
-                {role ? `${role.replace(/_/g, " ")} · local preview` : "Local preview"}
+                {role ? role.replace(/_/g, " ") : "Administrator"}
               </p>
             </div>
           )}

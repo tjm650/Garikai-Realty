@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
-import { ExternalLink, Loader2, MapPin, Pencil, ShieldCheck, ShieldOff } from "lucide-react";
+import { ExternalLink, Loader2, MapPin, Pencil, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
@@ -15,8 +15,7 @@ import ConfirmDialog from "@/components/ui-extras/ConfirmDialog";
 import PropertyForm from "@/components/properties/PropertyForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Image } from "@/components/ui/image";
-import { getProperty, updateProperty, setPropertyVerification } from "@/services/properties";
+import { getProperty, updateProperty, setPropertyVerification, deleteProperty } from "@/services/properties";
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { listMarketingRequests, listCampaigns } from "@/services/marketing";
 import { recordAudit } from "@/services/administration";
@@ -33,6 +32,7 @@ export default function PropertyDetailPage() {
   const [saving, setSaving] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [confirmUnverify, setConfirmUnverify] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const propertyQuery = useAsyncData({ queryKey: ["property", propertyId], queryFn: () => getProperty(propertyId) });
   const providersQuery = useAsyncData({ queryKey: ["providers"], queryFn: listProviders });
@@ -71,6 +71,24 @@ export default function PropertyDetailPage() {
     } finally {
       setVerifying(false);
       setConfirmUnverify(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Permanently delete property "${property.name}"?`)) return;
+    setDeleting(true);
+    try {
+      await deleteProperty(property.id);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["properties"] }),
+        queryClient.invalidateQueries({ queryKey: ["property", propertyId] }),
+      ]);
+      toast.success("Property deleted.");
+      router.push("/properties");
+    } catch (error) {
+      toast.error(error?.message || "The property could not be deleted.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -113,7 +131,6 @@ export default function PropertyDetailPage() {
     );
   }
 
-  const images = Array.isArray(property.images) ? property.images.filter(Boolean) : [];
   const amenities = Array.isArray(property.amenities) ? property.amenities.filter(Boolean) : [];
 
   return (
@@ -124,6 +141,9 @@ export default function PropertyDetailPage() {
         meta={<div className="mt-2"><StatusBadge value={property.verified ? "verified" : "unverified"} /></div>}
         actions={
           <>
+            <Button variant="destructive" size="sm" onClick={handleDelete} disabled={deleting}>
+              {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />} Delete property
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
               <Pencil className="mr-2 h-4 w-4" /> Edit
             </Button>
@@ -145,7 +165,7 @@ export default function PropertyDetailPage() {
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-4 font-heading text-sm font-semibold">Property information</h3>
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <DetailRow label="Property type">{property.property_type}</DetailRow>
+              <DetailRow label="Property classification">{property.property_type}</DetailRow>
               <DetailRow label="Provider">
                 {provider ? (
                   <Link href={`/providers/${provider.id}`} className="text-primary hover:underline">
@@ -160,6 +180,10 @@ export default function PropertyDetailPage() {
               <DetailRow label="Bathrooms">{property.bathrooms}</DetailRow>
               <DetailRow label="Total rooms">{property.total_rooms}</DetailRow>
               <DetailRow label="Available rooms">{property.available_rooms}</DetailRow>
+              <DetailRow label="1H/R available">{property.available_1h_rooms ?? 0}</DetailRow>
+              <DetailRow label="2H/R available">{property.available_2h_rooms ?? 0}</DetailRow>
+              <DetailRow label="3H/R available">{property.available_3h_rooms ?? 0}</DetailRow>
+              <DetailRow label="4H/R available">{property.available_4h_rooms ?? 0}</DetailRow>
               <DetailRow label="Gender preference"><span className="capitalize">{property.gender_preference || "any"}</span></DetailRow>
               <DetailRow label="Campus">{property.campus_name}</DetailRow>
               <DetailRow label="Distance from campus">{property.distance_from_campus ? `${property.distance_from_campus} km` : null}</DetailRow>
@@ -179,21 +203,6 @@ export default function PropertyDetailPage() {
                     </span>
                   ))}
                 </div>
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-5">
-            <h3 className="mb-3 font-heading text-sm font-semibold">Property images</h3>
-            {images.length === 0 ? (
-              <p className="text-[13px] text-muted-foreground">No property images have been recorded.</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {images.map((url) => (
-                  <div key={url} className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border">
-                    <Image src={url} alt={`${property.name} image`} className="h-full w-full object-cover" fittingType="fill" />
-                  </div>
-                ))}
               </div>
             )}
           </div>

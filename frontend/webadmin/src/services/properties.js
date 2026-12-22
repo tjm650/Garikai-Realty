@@ -17,6 +17,7 @@ export const createProperty = (data) =>
   });
 
 export const updateProperty = (id, data) => Properties().update(id, data);
+export const deleteProperty = (id) => Properties().delete(id);
 
 export const setPropertyVerification = ({ id, verified, adminName }) =>
   Properties().update(id, {
@@ -30,9 +31,9 @@ export async function propertySummary() {
   return { total, verified, unverified: total - verified };
 }
 
-export const PROPERTY_TYPES = ["House", "Flat", "Cottage", "Boarding house", "Student residence", "Room"];
+export const PROPERTY_TYPES = ["Student Property", "Non-student Property"];
 export const CITIES = ["Bulawayo"];
-export const SUBURBS = ["Hillside", "Ascot", "Khumalo", "Mahatshula", "Nkulumane", "Burnside", "Bradfield", "Suburbs"];
-export const DENSITY = ["Low density", "Medium density", "High density"];
+export const SUBURBS = ["Riverside", "Selbourne 1", "Selbourne 2", "Sunninghill", "Mautshamhlope", "Killarney", "Khumalo", "Parklands"];
+export const DENSITY = ["Low Density Suburbs", "Medium Density", "City Center"];
 export const GENDER_PREFERENCES = ["any", "male", "female", "mixed"];
 export const CURRENCIES = ["USD", "ZWG"];

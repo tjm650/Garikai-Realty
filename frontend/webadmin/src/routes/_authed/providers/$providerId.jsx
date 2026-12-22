@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
-import { Loader2, Mail, Pencil } from "lucide-react";
+import { Loader2, Mail, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
@@ -15,7 +15,7 @@ import ProviderForm from "@/components/providers/ProviderForm";
 import EmailComposer from "@/components/email/EmailComposer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getProvider, updateProvider, setProviderVerification, providerDisplayName } from "@/services/providers";
+import { getProvider, updateProvider, setProviderVerification, deleteProvider, providerDisplayName } from "@/services/providers";
 import { listPropertiesByProvider } from "@/services/properties";
 import { listMembershipRecordsByProvider, listMembershipPackages } from "@/services/memberships";
 import { listMarketingRequests, listCampaignsByProvider } from "@/services/marketing";
@@ -34,6 +34,7 @@ export default function ProviderDetailPage() {
   const [verifying, setVerifying] = useState(false);
   const [confirmUnverify, setConfirmUnverify] = useState(false);
   const [composing, setComposing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const providerQuery = useAsyncData({ queryKey: ["provider", providerId], queryFn: () => getProvider(providerId) });
   const propertiesQuery = useAsyncData({
@@ -91,6 +92,24 @@ export default function ProviderDetailPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!window.confirm(`Permanently delete provider "${providerDisplayName(provider)}"? Linked records may also be affected.`)) return;
+    setDeleting(true);
+    try {
+      await deleteProvider(provider.id);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["providers"] }),
+        queryClient.invalidateQueries({ queryKey: ["properties"] }),
+      ]);
+      toast.success("Provider deleted.");
+      router.push("/providers");
+    } catch (error) {
+      toast.error(error?.message || "The provider could not be deleted.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const handleSave = async (values) => {
     setSaving(true);
     try {
@@ -144,6 +163,9 @@ export default function ProviderDetailPage() {
           <>
             <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
               <Pencil className="mr-2 h-4 w-4" /> Edit
+            </Button>
+            <Button variant="destructive" size="sm" onClick={handleDelete} disabled={deleting}>
+              {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />} Delete provider
             </Button>
             <Button variant="outline" size="sm" onClick={() => setComposing(true)} disabled={!provider.email}>
               <Mail className="mr-2 h-4 w-4" /> Compose email

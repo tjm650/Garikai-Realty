@@ -1,7 +1,7 @@
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { listProperties } from "@/services/properties";
 import { listMembershipRecords } from "@/services/memberships";
-import { listMarketingRequests, listCampaigns } from "@/services/marketing";
+import { listMarketingRequests, listPremiumMembershipRequests, listCampaigns } from "@/services/marketing";
 import { listTransactions, summarise } from "@/services/transactions";
 import { listPartnerships } from "@/services/partnerships";
 import { monthKey, recentMonths, formatMoney, formatNumber } from "@/lib/format";
@@ -17,16 +17,19 @@ const monthsAgo = (iso, months) => {
  * Everything the dashboard needs, derived from live records. USD and ZWG are
  * never combined. No student data is read here.
  */
-export async function getDashboardData() {
-  const [providers, properties, memberships, requests, campaigns, transactions, partnerships] = await Promise.all([
+export async function getDashboardData({ includePartnerships = true } = {}) {
+  const [providers, properties, memberships, requests, membershipRequests, campaigns, transactions, partnerships] = await Promise.all([
     listProviders(),
     listProperties(),
     listMembershipRecords(),
     listMarketingRequests(),
+    listPremiumMembershipRequests(),
     listCampaigns(),
     listTransactions(),
-    listPartnerships(),
+    includePartnerships ? listPartnerships() : Promise.resolve([]),
   ]);
+
+  const allRequests = [...requests, ...membershipRequests];
 
   const months = recentMonths(6);
   const trendMap = months.reduce((acc, m) => ({ ...acc, [m.key]: { month: m.label, providers: 0, properties: 0 } }), {});
@@ -43,7 +46,7 @@ export async function getDashboardData() {
     (acc, m) => ({ ...acc, [m.key]: { month: m.label, requests: 0, campaigns: 0 } }),
     {}
   );
-  requests.forEach((r) => {
+  allRequests.forEach((r) => {
     const key = monthKey(r.created_date);
     if (key && marketingMap[key]) marketingMap[key].requests += 1;
   });
@@ -56,7 +59,7 @@ export async function getDashboardData() {
   const verifiedProperties = properties.filter((p) => p.verified).length;
   const activeMemberships = memberships.filter((m) => m.status === "active").length;
   const activeCampaigns = campaigns.filter((c) => c.status === "active").length;
-  const pendingRequests = requests.filter((r) => r.status === "pending").length;
+  const pendingRequests = allRequests.filter((r) => r.status === "pending").length;
   const financial = summarise(transactions);
 
   const recent = [
@@ -72,7 +75,7 @@ export async function getDashboardData() {
       meta: "Property Management",
       date: p.created_date,
     })),
-    ...requests.slice(0, 3).map((r) => ({
+    ...allRequests.slice(0, 3).map((r) => ({
       id: `request-${r.id}`,
       text: "Marketing request received",
       meta: "Marketing",
@@ -105,7 +108,7 @@ export async function getDashboardData() {
       propertiesUnverified: properties.length - verifiedProperties,
       propertiesAdded30: properties.filter((p) => monthsAgo(p.created_date, 1)).length,
       activeMemberships,
-      marketingRequests: requests.length,
+      marketingRequests: allRequests.length,
       pendingRequests,
       activeCampaigns,
       successfulTransactions: financial.USD.successfulCount + financial.ZWG.successfulCount,

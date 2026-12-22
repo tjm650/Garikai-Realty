@@ -10,7 +10,6 @@ import DataTable from "@/components/ui-extras/DataTable";
 import StatusBadge, { humanize } from "@/components/ui-extras/StatusBadge";
 import CampaignForm from "@/components/marketing/CampaignForm";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listCampaigns, listMarketingRequests, listMarketingPackages, createCampaign, CAMPAIGN_STATUSES } from "@/services/marketing";
@@ -91,17 +90,6 @@ export default function CampaignsPage() {
       render: (row) => providerName(row.provider_id),
     },
     { key: "status", header: "Status", render: (row) => <StatusBadge value={row.status} /> },
-    {
-      key: "progress",
-      header: "Progress",
-      sortValue: (row) => Number(row.progress) || 0,
-      render: (row) => (
-        <div className="flex w-32 items-center gap-2">
-          <Progress value={Number(row.progress) || 0} className="h-1.5" />
-          <span className="text-[11px] tabular-nums text-muted-foreground">{row.progress || 0}%</span>
-        </div>
-      ),
-    },
     {
       key: "starts_at",
       header: "Period",

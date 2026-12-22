@@ -89,9 +89,9 @@ export default function PropertiesPage() {
       header: "",
       sortable: false,
       render: (row) => (
-        <Button asChild size="sm" variant="outline" className="h-7">
-          <Link href={`/properties/${row.id}`}>View</Link>
-        </Button>
+        <div className="flex items-center justify-end gap-2">
+          <Button asChild size="sm" variant="outline" className="h-7"><Link href={`/properties/${row.id}`}>View details</Link></Button>
+        </div>
       ),
     },
   ];
