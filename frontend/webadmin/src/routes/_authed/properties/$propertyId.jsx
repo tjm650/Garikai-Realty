@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
-import { ExternalLink, Loader2, MapPin, Pencil, ShieldCheck, ShieldOff } from "lucide-react";
+import { ExternalLink, Loader2, MapPin, Pencil, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import StatusBadge from "@/components/ui-extras/StatusBadge";
@@ -15,7 +15,7 @@ import ConfirmDialog from "@/components/ui-extras/ConfirmDialog";
 import PropertyForm from "@/components/properties/PropertyForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getProperty, updateProperty, setPropertyVerification } from "@/services/properties";
+import { getProperty, updateProperty, setPropertyVerification, deleteProperty } from "@/services/properties";
 import { listProviders, providerDisplayName } from "@/services/providers";
 import { listMarketingRequests, listCampaigns } from "@/services/marketing";
 import { recordAudit } from "@/services/administration";
@@ -32,6 +32,7 @@ export default function PropertyDetailPage() {
   const [saving, setSaving] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [confirmUnverify, setConfirmUnverify] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const propertyQuery = useAsyncData({ queryKey: ["property", propertyId], queryFn: () => getProperty(propertyId) });
   const providersQuery = useAsyncData({ queryKey: ["providers"], queryFn: listProviders });
@@ -70,6 +71,23 @@ export default function PropertyDetailPage() {
     } finally {
       setVerifying(false);
       setConfirmUnverify(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteProperty(property.id);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["properties"] }),
+        queryClient.invalidateQueries({ queryKey: ["property", propertyId] }),
+      ]);
+      toast.success("Property deleted.");
+      router.push("/properties");
+    } catch (error) {
+      toast.error(error?.message || "The property could not be deleted.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -122,6 +140,9 @@ export default function PropertyDetailPage() {
         meta={<div className="mt-2"><StatusBadge value={property.verified ? "verified" : "unverified"} /></div>}
         actions={
           <>
+            <Button variant="destructive" size="sm" onClick={handleDelete} disabled={deleting}>
+              {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />} Delete property
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
               <Pencil className="mr-2 h-4 w-4" /> Edit
             </Button>
