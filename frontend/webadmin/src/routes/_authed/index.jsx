@@ -5,7 +5,7 @@ import { useAsyncData } from "@/hooks/use-async-data";
 import { Building2, CheckCircle2, CreditCard, Handshake, Loader2, Megaphone, Receipt, ShieldQuestion, Users } from "lucide-react";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import KpiCard from "@/components/ui-extras/KpiCard";
-import { SectionCard, FinancialSummary } from "@/components/dashboard/DashboardCards";
+import { SectionCard } from "@/components/dashboard/DashboardCards";
 import { AdditionsChart, RequestsChart } from "@/components/dashboard/TrendCharts";
 import { ActivityPanel, PendingTasks } from "@/components/dashboard/ActivityPanels";
 import { getDashboardData } from "@/services/dashboard";
@@ -111,9 +111,6 @@ export default function DashboardPage() {
               </SectionCard>
             </div>
 
-            <SectionCard title="Platform transaction outcomes" description="USD and ZWG are reported separately">
-              <FinancialSummary usd={data.financial.usd} zwg={data.financial.zwg} />
-            </SectionCard>
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
