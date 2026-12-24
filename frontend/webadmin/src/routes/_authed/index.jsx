@@ -91,38 +91,31 @@ export default function DashboardPage() {
             <KpiCard label="Active Campaigns" value={kpis.activeCampaigns} sub="Marketing work in progress" icon={Megaphone} />
           </div>
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <SectionCard
-                title="Provider and property additions"
-                description="New records created by the Admin team"
-                action={
-                  <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-chart-1" /> Providers
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-chart-2" /> Properties
-                    </span>
-                  </div>
-                }
-              >
-                <AdditionsChart data={trend} />
-              </SectionCard>
-            </div>
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <SectionCard
+              title="Provider and property additions"
+              description="New records created by the Admin team"
+              action={
+                <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-chart-1" /> Providers
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-chart-2" /> Properties
+                  </span>
+                </div>
+              }
+            >
+              <AdditionsChart data={trend} />
+            </SectionCard>
 
+            <SectionCard title="Marketing activity" description="Requests received and campaigns created">
+              <RequestsChart data={data.marketingTrend} />
+            </SectionCard>
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <SectionCard title="Marketing activity" description="Requests received and campaigns created">
-                <RequestsChart data={data.marketingTrend} />
-              </SectionCard>
-            </div>
             <PendingTasks tasks={data.tasks} />
-          </div>
-
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <ActivityPanel
               items={data.recent.map((item) => ({
                 id: item.id,
