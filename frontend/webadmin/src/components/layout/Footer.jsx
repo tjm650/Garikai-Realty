@@ -14,7 +14,7 @@ export default function Footer() {
             <Link
               href="/privacy"
               className="whitespace-nowrap text-xs text-gray-300 transition-colors duration-200 hover:text-[#7494c8]"
-            >
+            > 
               Terms &amp; Privacy Policy
             </Link>
           </div>

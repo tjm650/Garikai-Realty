@@ -35,7 +35,7 @@ const Footer: React.FC = () => {
           </a>
 
           {/* Help contact */}
-          <a
+          <a 
             href="tel:+263790529375"
             target="_blank"
             rel="noopener noreferrer"
