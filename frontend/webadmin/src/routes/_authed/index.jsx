@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useAsyncData } from "@/hooks/use-async-data";
-import { Building2, CheckCircle2, CreditCard, Handshake, Loader2, Megaphone, Receipt, ShieldQuestion, Users } from "lucide-react";
+import { Building2, CheckCircle2, CreditCard, Handshake, Loader2, Megaphone, ShieldQuestion, Users } from "lucide-react";
 import PageHeader from "@/components/ui-extras/PageHeader";
 import KpiCard from "@/components/ui-extras/KpiCard";
-import { SectionCard, FinancialSummary } from "@/components/dashboard/DashboardCards";
+import { SectionCard } from "@/components/dashboard/DashboardCards";
 import { AdditionsChart, RequestsChart } from "@/components/dashboard/TrendCharts";
 import { ActivityPanel, PendingTasks } from "@/components/dashboard/ActivityPanels";
 import { getDashboardData } from "@/services/dashboard";
@@ -31,7 +31,7 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title="Operations overview"
-        description="Provider, property, membership, marketing and platform transaction activity."
+        description="Provider, property, membership and marketing activity."
         actions={
           <div className="flex items-center gap-2">
             <div className="flex rounded-lg border border-border bg-card p-0.5">
@@ -111,9 +111,6 @@ export default function DashboardPage() {
               </SectionCard>
             </div>
 
-            <SectionCard title="Platform transaction outcomes" description="USD and ZWG are reported separately">
-              <FinancialSummary usd={data.financial.usd} zwg={data.financial.zwg} />
-            </SectionCard>
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -141,19 +138,6 @@ export default function DashboardPage() {
                 <div>
                   <p className="font-heading text-lg font-bold text-foreground">{kpis.partnerships} active partnerships</p>
                   <p className="text-[12px] text-muted-foreground">Participants are managed per partnership record</p>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center gap-3 rounded-lg border border-border p-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                  <Receipt className="h-5 w-5 text-primary" />
-                </span>
-                <div>
-                  <p className="font-heading text-lg font-bold text-foreground">
-                    {kpis.successfulTransactions + kpis.failedTransactions} platform transactions
-                  </p>
-                  <p className="text-[12px] text-muted-foreground">
-                    {kpis.successfulTransactions} successful · {kpis.failedTransactions} failed (both currencies)
-                  </p>
                 </div>
               </div>
             </SectionCard>
