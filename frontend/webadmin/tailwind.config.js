@@ -8,6 +8,7 @@ export default {
       extend: {
           opacity: Object.fromEntries(Array.from({ length: 101 }, (_, i) => [i, `${i / 100}`])),
           borderRadius: {
+              '4xl': '2rem',
               lg: 'var(--radius)',
               md: 'calc(var(--radius) - 2px)',
               sm: 'calc(var(--radius) - 4px)'
