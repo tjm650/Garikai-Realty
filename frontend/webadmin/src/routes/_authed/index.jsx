@@ -117,21 +117,11 @@ export default function DashboardPage() {
           </div>
 
           <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-3">
-            <div className="lg:col-span-2">
+            <div className="xl:col-span-2">
               <SectionCard title="Marketing activity" description="Requests received and campaigns created">
                 <RequestsChart data={data.marketingTrend} />
               </SectionCard>
             </div>
-          </div>
-
-          <div className="mt-4">
-            <ActivityPanel
-              items={data.recent.map((item) => ({
-                id: item.id,
-                text: item.text,
-                meta: `${item.meta} · ${formatDateTime(item.date)}`,
-              }))}
-            />
             <SectionCard title="Business partnerships" description="Active partnership records">
               <div className="flex items-center gap-3 rounded-lg border border-border bg-brand-cyan/40 p-4">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-card">
@@ -143,6 +133,17 @@ export default function DashboardPage() {
                 </div>
               </div>
             </SectionCard>
+          </div>
+
+          <div className="mt-4">
+            <ActivityPanel
+              items={data.recent.map((item) => ({
+                id: item.id,
+                text: item.text,
+                meta: `${item.meta} · ${formatDateTime(item.date)}`,
+              }))}
+            />
+
           </div>
         </>
       )}
