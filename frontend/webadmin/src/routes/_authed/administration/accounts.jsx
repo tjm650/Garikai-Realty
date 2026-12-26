@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAsyncData, useDataInvalidator } from "@/hooks/use-async-data";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +23,18 @@ export default function AdminAccountsPage() {
   const [saving, setSaving] = useState(false);
 
   const accountsQuery = useAsyncData({ queryKey: ["admin-accounts"], queryFn: listAdminAccounts });
+
+  useEffect(() => {
+    const refreshAccounts = () => {
+      if (document.visibilityState === "visible") void accountsQuery.refetch();
+    };
+    window.addEventListener("focus", refreshAccounts);
+    document.addEventListener("visibilitychange", refreshAccounts);
+    return () => {
+      window.removeEventListener("focus", refreshAccounts);
+      document.removeEventListener("visibilitychange", refreshAccounts);
+    };
+  }, [accountsQuery.refetch]);
 
   const save = async (values) => {
     setSaving(true);
