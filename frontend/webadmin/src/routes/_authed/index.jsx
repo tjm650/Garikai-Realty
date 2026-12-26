@@ -13,6 +13,7 @@ import { useAdminSession } from "@/lib/useAdminSession";
 import { formatDateTime } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import WhatsAppAnalytics from "@/components/dashboard/WhatsAppAnalytics";
 
 
 export default function DashboardPage() {
@@ -90,6 +91,8 @@ export default function DashboardPage() {
             <KpiCard label="Marketing Requests" value={kpis.marketingRequests} sub={`${kpis.pendingRequests} awaiting attention`} icon={Megaphone} tone="warning" />
             <KpiCard label="Active Campaigns" value={kpis.activeCampaigns} sub="Marketing work in progress" icon={Megaphone} />
           </div>
+
+          <WhatsAppAnalytics />
 
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
