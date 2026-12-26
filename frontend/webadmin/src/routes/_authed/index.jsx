@@ -113,7 +113,7 @@ export default function DashboardPage() {
                 <AdditionsChart data={trend} />
               </SectionCard>
             </div>
-
+            <PendingTasks tasks={data.tasks} />
           </div>
 
           <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-3">
@@ -122,7 +122,6 @@ export default function DashboardPage() {
                 <RequestsChart data={data.marketingTrend} />
               </SectionCard>
             </div>
-            <PendingTasks tasks={data.tasks} />
           </div>
 
           <div className="mt-4">
