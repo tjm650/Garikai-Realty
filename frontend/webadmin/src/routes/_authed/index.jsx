@@ -81,7 +81,7 @@ export default function DashboardPage() {
 
       {data && (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard label="Total Providers" value={kpis.providersTotal} sub={`${kpis.providersAdded30} added in the last 30 days`} icon={Users} />
             <KpiCard label="Verified Providers" value={kpis.providersVerified} sub="Manual verification completed" icon={CheckCircle2} tone="success" />
             <KpiCard label="Unverified Providers" value={kpis.providersUnverified} sub="Awaiting review" icon={ShieldQuestion} tone="warning" />
@@ -94,8 +94,8 @@ export default function DashboardPage() {
 
           <WhatsAppAnalytics />
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+          <div className="mt-8 grid items-stretch gap-4 xl:grid-cols-3">
+            <div className="xl:col-span-2">
               <SectionCard
                 title="Provider and property additions"
                 description="New records created by the Admin team"
@@ -116,7 +116,7 @@ export default function DashboardPage() {
 
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-3">
             <div className="lg:col-span-2">
               <SectionCard title="Marketing activity" description="Requests received and campaigns created">
                 <RequestsChart data={data.marketingTrend} />
@@ -125,7 +125,7 @@ export default function DashboardPage() {
             <PendingTasks tasks={data.tasks} />
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="mt-4">
             <ActivityPanel
               items={data.recent.map((item) => ({
                 id: item.id,
