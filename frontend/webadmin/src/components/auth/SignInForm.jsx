@@ -48,17 +48,32 @@ export default function SignInForm() {
         <label htmlFor="admin-id" className="text-xs font-semibold tracking-wide text-foreground">
           ADMIN ID
         </label>
+
+        <div className="relative">
         <Input
           id="admin-id"
           name="adminId"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="Enter your Admin ID"
+          placeholder="Admin ID"
           className="h-10 bg-background"
+          type={showPassword ? "text" : "password"}
           required
           disabled={submitting}
         />
+           <button
+            type="button"
+            onClick={() => setShowPassword((visible) => !visible)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            disabled={submitting}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+
+          </div>
       </div>
 
       <div className="space-y-2">
@@ -71,7 +86,7 @@ export default function SignInForm() {
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder="Password"
             className="h-10 bg-background pr-11"
             required
             disabled={submitting}
