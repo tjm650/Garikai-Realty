@@ -45,17 +45,23 @@ export async function POST(request) {
       return Response.json({ error: "Invalid Admin ID or password." }, { status: 401 });
     }
 
-    await fetch(`${url}/rest/v1/admin_profiles?id=eq.${profile.id}`, {
+    const loginTimestamp = new Date().toISOString();
+    const lastLoginResponse = await fetch(`${url}/rest/v1/admin_profiles?id=eq.${profile.id}&select=id,last_login_at`, {
       method: "PATCH",
       headers: {
         apikey: serviceKey,
         Authorization: `Bearer ${serviceKey}`,
         "Content-Type": "application/json",
-        Prefer: "return=minimal",
+        Prefer: "return=representation",
       },
-      body: JSON.stringify({ last_login_at: new Date().toISOString() }),
+      body: JSON.stringify({ last_login_at: loginTimestamp }),
       cache: "no-store",
     });
+    const updatedProfiles = lastLoginResponse.ok ? await lastLoginResponse.json() : null;
+    if (!lastLoginResponse.ok || !updatedProfiles?.length) {
+      const updateError = lastLoginResponse.ok ? "No administrator profile row was updated." : await lastLoginResponse.text();
+      console.error("Admin last-login timestamp update failed:", updateError);
+    }
 
     const response = Response.json({ admin: safeAdminProfile(profile) });
     for (const cookie of authCookieHeaders(session)) response.headers.append("Set-Cookie", cookie);
