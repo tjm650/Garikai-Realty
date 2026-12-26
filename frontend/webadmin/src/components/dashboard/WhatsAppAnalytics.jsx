@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, MessageCircle, MessagesSquare, UserPlus, UsersRound } from "lucide-react";
+import { UserPlus, UsersRound } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SectionCard } from "@/components/dashboard/DashboardCards";
 
@@ -14,10 +14,6 @@ const periods = [
 const metrics = [
   { key: "newUsers", label: "New WhatsApp Users", icon: UserPlus, tone: "text-chart-1" },
   { key: "returningUsers", label: "Returning WhatsApp Users", icon: UsersRound, tone: "text-chart-2" },
-  { key: "activeUsers", label: "Active WhatsApp Users", icon: Activity, tone: "text-primary" },
-  { key: "registeredUsers", label: "Registered Website Users", icon: UsersRound, tone: "text-chart-3" },
-  { key: "conversations", label: "WhatsApp Conversations", icon: MessagesSquare, tone: "text-chart-3" },
-  { key: "messages", label: "WhatsApp Messages", icon: MessageCircle, tone: "text-chart-4" },
 ];
 const number = (value) => new Intl.NumberFormat().format(Number(value || 0));
 
@@ -60,7 +56,7 @@ export default function WhatsAppAnalytics() {
         </div>
       </div>
       {error ? <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</div> : null}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {metrics.map(({ key, label, icon: Icon, tone }) => (
           <div key={key} className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
@@ -71,7 +67,7 @@ export default function WhatsAppAnalytics() {
           </div>
         ))}
       </div>
-      <SectionCard title="WhatsApp user activity" description="WhatsApp activity and website registrations across the selected time interval">
+      <SectionCard title="WhatsApp users" description="New and returning WhatsApp users across the selected time interval">
         {loading ? (
           <div className="flex h-[240px] items-center justify-center text-sm text-muted-foreground">Loading WhatsApp analytics…</div>
         ) : (
@@ -82,8 +78,7 @@ export default function WhatsAppAnalytics() {
               <YAxis tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12, color: "hsl(var(--foreground))" }} />
               <Bar dataKey="newUsers" name="New users" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} maxBarSize={26} />
-              <Bar dataKey="activeUsers" name="Active WhatsApp users" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} maxBarSize={26} />
-              <Bar dataKey="registeredUsers" name="Registered website users" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} maxBarSize={26} />
+              <Bar dataKey="returningUsers" name="Returning users" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} maxBarSize={26} />
             </BarChart>
           </ResponsiveContainer>
         )}
