@@ -68,7 +68,7 @@ export default function WhatsAppAnalytics() {
           </div>
         ))}
       </div>
-      <SectionCard title="WhatsApp users" description="New and returning WhatsApp users across the selected time interval">
+      <SectionCard title="WhatsApp users" description="New WhatsApp users and cumulative total users over the selected time interval">
         {loading ? (
           <div className="flex h-[240px] items-center justify-center text-sm text-muted-foreground">Loading WhatsApp analytics…</div>
         ) : (
@@ -79,7 +79,7 @@ export default function WhatsAppAnalytics() {
               <YAxis tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12, color: "hsl(var(--foreground))" }} />
               <Bar dataKey="newUsers" name="New users" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} maxBarSize={26} />
-              <Bar dataKey="returningUsers" name="Returning users" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} maxBarSize={26} />
+              <Bar dataKey="totalUsers" name="Total users" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} maxBarSize={26} />
             </BarChart>
           </ResponsiveContainer>
         )}
