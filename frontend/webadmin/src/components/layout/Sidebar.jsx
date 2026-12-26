@@ -27,7 +27,7 @@ export function Brand({ collapsed }) {
         width={44}
         height={44}
         priority
-        className="h-9 w-9 shrink-0 rounded-full border-2 border-primary/40 object-cover shadow-sm"
+        className="h-9 w-9 shrink-0 rounded-xl border-2 border-primary/40 object-cover shadow-sm"
       />
       {!collapsed && (
         <span className="leading-tight">
