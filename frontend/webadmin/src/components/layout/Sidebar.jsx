@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,9 +21,14 @@ function groupIsActive(pathname, group) {
 export function Brand({ collapsed }) {
   return (
     <Link href="/dashboard" className="flex items-center gap-3 px-4 py-5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-        GR
-      </span>
+      <Image
+        src="/garikai_thumbnail4.png"
+        alt="Garikai Realty"
+        width={44}
+        height={44}
+        priority
+        className="h-9 w-9 shrink-0 rounded-full border-2 border-primary/40 object-cover shadow-sm"
+      />
       {!collapsed && (
         <span className="leading-tight">
           <span className="block font-heading text-[15px] font-bold tracking-tight text-foreground">
