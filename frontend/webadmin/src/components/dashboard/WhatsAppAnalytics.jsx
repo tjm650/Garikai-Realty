@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { UserPlus, UsersRound } from "lucide-react";
+import { MessageCircle, UserPlus, UsersRound } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SectionCard } from "@/components/dashboard/DashboardCards";
 
@@ -14,6 +14,7 @@ const periods = [
 const metrics = [
   { key: "newUsers", label: "New WhatsApp Users", icon: UserPlus, tone: "text-chart-1" },
   { key: "returningUsers", label: "Returning WhatsApp Users", icon: UsersRound, tone: "text-chart-2" },
+  { key: "conversations", label: "WhatsApp Conversations", icon: MessageCircle, tone: "text-chart-3" },
 ];
 const number = (value) => new Intl.NumberFormat().format(Number(value || 0));
 
@@ -56,7 +57,7 @@ export default function WhatsAppAnalytics() {
         </div>
       </div>
       {error ? <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</div> : null}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {metrics.map(({ key, label, icon: Icon, tone }) => (
           <div key={key} className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
