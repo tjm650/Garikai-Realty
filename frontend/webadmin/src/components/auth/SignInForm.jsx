@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 export default function SignInForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [showID, setShowID] = useState(false);
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,19 +59,19 @@ export default function SignInForm() {
           spellCheck={false}
           placeholder="Admin ID"
           className="h-10 bg-background"
-          type={showPassword ? "text" : "password"}
+          type={showID ? "text": "password"}
           required
           disabled={submitting}
         />
            <button
             type="button"
-            onClick={() => setShowPassword((visible) => !visible)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            aria-pressed={showPassword}
+            onClick={() => setShowID((visible) => !visible)}
+            aria-label={showID ? "Hide ID" : "Show ID"}
+            aria-pressed={showID}
             disabled={submitting}
             className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showID ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
 
           </div>
