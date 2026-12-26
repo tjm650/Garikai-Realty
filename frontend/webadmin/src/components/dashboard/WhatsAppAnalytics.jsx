@@ -45,7 +45,6 @@ export default function WhatsAppAnalytics() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-base font-semibold text-foreground">WhatsApp analytics</h2>
-          <p className="mt-1 text-[12px] text-muted-foreground">Student and provider interactions tracked using SHA-256 phone hashes.</p>
         </div>
         <div className="flex rounded-lg border border-border bg-card p-0.5">
           {periods.map((option) => (
